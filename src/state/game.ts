@@ -1,3 +1,4 @@
+import { shotFor, type ShotScene } from '../game/shots';
 import { create } from 'zustand';
 import { audio } from '../audio/engine';
 import { act as runAction } from '../engine/actions';
@@ -23,6 +24,9 @@ interface GameStore {
   age: () => void;
   /** Fast-forward to the prison gate. */
   serve: () => void;
+  /** The shots that fall before this outcome can be read. */
+  shot: ShotScene | null;
+  shotDone: () => void;
   cineDone: () => void;
   setLifestyle: (l: GameState['lifestyle']) => void;
   close: () => void;
@@ -66,14 +70,14 @@ export const useGame = create<GameStore>((set, get) => {
   };
 
   return {
-    slot: null, game: null, outcome: null, turning: false,
+    slot: null, game: null, outcome: null, shot: null, turning: false,
     start: (name, mode) => {
       const slot = freeSlot(useApp.getState().saves);
       if (slot === undefined) return false;
       const seed = crypto.getRandomValues(new Int32Array(1))[0]!;
       const game = createLife(name, seed, Date.now(), mode);
       if (usePrefs.getState().cinematics === 'off') game.cines = [];
-      set({ slot, game, outcome: null, turning: false });
+      set({ slot, game, outcome: null, shot: null, turning: false });
       useApp.getState().save({ slot, state: game });
       return true;
     },
@@ -83,7 +87,7 @@ export const useGame = create<GameStore>((set, get) => {
       if (get().slot === slot && get().game?.id === row.state.id) return true;
       const game = structuredClone(row.state);
       pump(game);
-      set({ slot, game, outcome: null, turning: false });
+      set({ slot, game, outcome: null, shot: null, turning: false });
       useApp.getState().save({ slot, state: game });
       return true;
     },
@@ -92,12 +96,14 @@ export const useGame = create<GameStore>((set, get) => {
       const r = change((s) => { const o = runChoice(s, id); return o ? s.history[o.entryIndex]! : null; });
       if (!r) return;
       audio.play('choice');
+      const shot = usePrefs.getState().cinematics === 'off' ? null : shotFor(get().game!, r);
       const sound = mood(r);
-      if (sound) setTimeout(() => audio.play(sound), 160);
-      set({ outcome: r });
+      if (sound && !shot) setTimeout(() => audio.play(sound), 160);
+      set({ outcome: r, shot });
     },
+    shotDone: () => set({ shot: null }),
     next: () => {
-      if (!get().outcome) return;
+      if (!get().outcome || get().shot) return;
       audio.play('tap');
       set({ outcome: null });
       if (get().game?.alive) change((s) => pump(s));
@@ -132,6 +138,6 @@ export const useGame = create<GameStore>((set, get) => {
       else { const d = structuredClone(g); d.cines.shift(); set({ game: d }); }
     },
     setLifestyle: (l) => void change((s) => { s.lifestyle = l; }),
-    close: () => set({ game: null, slot: null, outcome: null, turning: false }),
+    close: () => set({ game: null, slot: null, outcome: null, shot: null, turning: false }),
   };
 });

@@ -49,6 +49,8 @@ npm run typecheck  # alleen typecontrole
 
 **Vermomming.** `gearFor` in `src/game/look.ts` bepaalt bij welke klussen de speler een bivakmuts of een petje met zonnebril draagt. `disguised` in `src/scenes/kit.ts` tekent dat.
 
+**Actiescènes.** `src/game/shots.ts` koppelt een uitkomst aan een kort filmpje (huurmoord, schietpartij, traphuis binnenvallen). `src/scenes/shots.ts` tekent ze en bepaalt wanneer welk geluid valt. Geen bloed of wonden; houd het op hooguit drie flitsen per seconde.
+
 **Saves.** Verandert de vorm van `GameState`, verhoog dan de versie en voeg een stap toe in `src/persistence/migrate.ts`, zodat oude levens blijven werken.
 
 **App-iconen.** `node scripts/icons.mjs` tekent ze opnieuw.

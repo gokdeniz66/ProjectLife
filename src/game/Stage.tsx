@@ -106,7 +106,8 @@ function OutcomeCard({ game, h }: { game: GameState; h: HistoryEntry }) {
   const next = useGame((s) => s.next);
   const btn = useRef<HTMLButtonElement>(null);
   const told = tell(lang, game, h);
-  useEffect(() => { btn.current?.focus({ preventScroll: true }); }, []);
+  const shot = useGame((s) => s.shot);
+  useEffect(() => { if (!shot) btn.current?.focus({ preventScroll: true }); }, [shot]);
   return (
     <div aria-live="polite">
       <p className="label">{told.title}</p>

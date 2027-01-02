@@ -6,6 +6,7 @@ import { useApp } from '../state/app';
 import { useGame } from '../state/game';
 import { Icon, type IconName } from '../ui/icons';
 import { Cinematic } from './Cinematic';
+import { ShotFilm } from './ShotFilm';
 import { ACCENT, moodFor, musicFor } from './look';
 import { LogPanel } from './panels/LogPanel';
 import { MoneyPanel } from './panels/MoneyPanel';
@@ -28,7 +29,7 @@ const TABS: { id: Tab; icon: IconName; view: (p: { game: GameState }) => React.R
 
 export function Game() {
   const { t } = useTranslation();
-  const { game, outcome, turning } = useGame();
+  const { game, outcome, turning, shot, shotDone } = useGame();
   const go = useApp((s) => s.go);
   const [tab, setTab] = useState<Tab>('self');
   /** Phones show either the story or one panel. */
@@ -81,6 +82,7 @@ export function Game() {
         <TabButton on={story} icon="story" label={t('tab.story')} dot={!story && busy} onClick={() => { audio.play('tap'); setStory(true); }} />
         {TABS.map((x) => <TabButton key={x.id} id={x.id} on={!story && tab === x.id} icon={x.id === 'shadow' && inPrison ? 'prison' : x.icon} label={name(x.id)} onClick={() => pick(x.id)} />)}
       </nav>
+      {shot && <ShotFilm scene={shot} onDone={shotDone} />}
       {filming && <Cinematic key={`${game.cines.length}${game.cines[0]!.type}${game.age}`} game={game} />}
     </div>
   );

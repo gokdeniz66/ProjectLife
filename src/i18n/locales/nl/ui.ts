@@ -14,6 +14,7 @@ export const ui: typeof en = {
   },
   tab: { story: 'Verhaal', self: 'Ik', people: 'Mensen', path: 'Pad', money: 'Geld', shadow: 'Schaduw', prison: 'Cel', log: 'Logboek' },
   game: {
+    film: 'Filmmoment', skipFilm: 'Tik om over te slaan',
     about: 'Over jou', panels: 'Je leven', toMenu: 'Menu', moment: '{{n}} van {{total}}', ageUp: 'Ouder worden', useTime: 'Je tijd gebruiken', time: 'Tijd', changes: 'Wat er veranderde', toReport: 'Terugkijken op dit leven',
     ageLong_one: '{{count}} jaar oud', ageLong_other: '{{count}} jaar oud',
     timeLeft_one: 'Nog {{count}} moment vrij', timeLeft_other: 'Nog {{count}} momenten vrij', costsTime_one: 'Kost {{count}} moment', costsTime_other: 'Kost {{count}} momenten',

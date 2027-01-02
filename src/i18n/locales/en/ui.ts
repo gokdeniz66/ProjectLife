@@ -12,6 +12,7 @@ export const ui = {
   },
   tab: { story: 'Story', self: 'Me', people: 'People', path: 'Path', money: 'Money', shadow: 'Shadow', prison: 'Prison', log: 'Logbook' },
   game: {
+    film: 'Film moment', skipFilm: 'Tap to skip',
     about: 'About you', panels: 'Your life', toMenu: 'Menu', moment: '{{n}} of {{total}}', ageUp: 'Age up', useTime: 'Use your time', time: 'Time', changes: 'What changed', toReport: 'Look back on this life',
     ageLong_one: '{{count}} year old', ageLong_other: '{{count}} years old',
     timeLeft_one: '{{count}} time slot left', timeLeft_other: '{{count}} time slots left', costsTime_one: 'Takes {{count}} time slot', costsTime_other: 'Takes {{count}} time slots',
