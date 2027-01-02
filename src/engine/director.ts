@@ -2,6 +2,7 @@ import { EVENTS, eventById } from '../content/events';
 import { crossroads } from '../content/events/crossroads';
 import { applyFx, diff, impactOf, odds, record, roll, snapshot } from './effects';
 import { buildCast, canCast } from './people';
+import { crownOffer, inEbi, reachesCell } from './underworld';
 import { chance, int, weighted } from './rng';
 import type { ChoiceDef, EventDef, GameState, PendingEvent } from './types';
 
@@ -18,6 +19,7 @@ function rested(s: GameState, e: EventDef, ease = 1) {
 /** `ease` below 1 shortens cooldowns; only used when a quiet life has run out of fresh moments. */
 export function eligible(s: GameState, e: EventDef, ease = 1): boolean {
   if (e.w === 0) return false;
+  if (inEbi(s) && !reachesCell(e.id, e.cast)) return false;
   return s.age >= e.age[0] && s.age <= e.age[1] && inPlace(s, e) && rested(s, e, ease) && canCast(s, e.cast) && (!e.if || e.if(s));
 }
 
@@ -47,6 +49,7 @@ const STILL: Record<string, (s: GameState, cast: Record<string, string>, vars: R
   sys_betrayal: (s) => !!s.crime.gang, sys_gang_war: (s) => !!s.crime.gang, sys_leave_gang: (s) => !!s.crime.gang,
   sys_biz_fail: (s, _c, v) => s.businesses.some((b) => b.uid === v.bizId),
   trap_raid: (s) => !!s.crime.trap && !s.prison, trap_rip: (s) => !!s.crime.trap && !s.prison, trap_overdose: (s) => !s.prison, wanted_life: (s) => !!s.flags.wanted && !s.prison,
+  uw_crown: (s) => !!s.crime.gang && !s.prison, uw_corrupt: (s, _c, v) => !s.prison && !!s.flags[`c_${v.whoId}`], uw_stash: (s) => !!s.flags.stash, sys_seize: (s) => s.crime.dirty + (s.flags.shaky ?? 0) > 1000,
   sys_debt: (s) => s.debt > 1000, sys_birth: (s) => !!s.flags.expecting,
 };
 function together(s: GameState, cast: Record<string, string>) {
@@ -107,7 +110,10 @@ export function letPass(s: GameState) {
   for (const [id, choice] of Object.entries(PASSING)) {
     if (FIRST_TIME.includes(id) && s.seen[id] === undefined) continue;
     while (s.alive && isDue(s, id)) {
-      const item = s.scheduled.splice(s.scheduled.findIndex((x) => x.age <= s.age && x.id === id), 1)[0]!;
+      const at = s.scheduled.findIndex((x) => x.age <= s.age && x.id === id);
+      // Turning against everyone you know is never decided in passing.
+      if (id === 'sys_arrest' && crownOffer(s, s.scheduled[at]!.vars)) break;
+      const item = s.scheduled.splice(at, 1)[0]!;
       const def = eventById(id)!;
       if (!stillValid(s, item.cast, def) || STILL[id]?.(s, item.cast, item.vars) === false) continue;
       s.current = instantiate(s, def, item.cast, item.vars);
@@ -118,7 +124,7 @@ export function letPass(s: GameState) {
 }
 
 /** True when something happened that a life cannot skip past. */
-export const mustStop = (s: GameState) => s.scheduled.some((x) => x.age <= s.age && /^(sys_|trap_r|wanted_)/.test(x.id)
+export const mustStop = (s: GameState) => s.scheduled.some((x) => x.age <= s.age && /^(sys_|trap_r|wanted_|uw_)/.test(x.id)
   && STILL[x.id]?.(s, x.cast, x.vars) !== false);
 
 /** Short lives get their big turns as story moments: at most one per jump, and only when it fits. */

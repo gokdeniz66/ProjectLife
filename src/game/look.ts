@@ -24,9 +24,9 @@ export function moodFor(s: GameState): Feel {
 /** Living off crime right now, not just one stolen bike years ago. */
 export const onShadowPath = (s: GameState) => s.age >= 12 && !s.crime.left && (s.crime.rep >= 5 || !!s.crime.gang || !!s.crime.trap || s.crime.rackets.length > 0);
 
-const CHASED = ['trap_raid', 'trap_rip', 'chase_start', 'chase_end', 'hit_go', 'hit_attempt', 'rip_go', 'rip_trouble', 'mission_go', 'mission_escape', 'snitch_revenge'];
+const CHASED = ['trap_raid', 'trap_rip', 'chase_start', 'chase_end', 'hit_go', 'hit_attempt', 'rip_go', 'rip_trouble', 'mission_go', 'mission_escape', 'snitch_revenge', 'uw_blast', 'uw_rip', 'uw_wrong_back'];
 /** Moments that should stay quiet, whatever path you are on. */
-const QUIET = ['trap_overdose'];
+const QUIET = ['trap_overdose', 'uw_wrong'];
 
 /** The music: rap beats for as long as you walk the shadow path, and the ordinary score the rest of the time. */
 export function musicFor(s: GameState, shown?: HistoryEntry | null): Mood {
@@ -53,7 +53,7 @@ export const ACCENT: Record<Feel, string> = {
 export const drawn = (c: Character) => (c.gender === 'f' ? her(c.age) : c.age);
 
 /** Jobs you do with your face covered. The quiet ones, such as fraud or a parcel, you do as yourself. */
-const MASKED = ['petty_burglary', 'petty_cars', 'mission_guard', 'mission_nerves', 'mission_change', 'mission_witness', 'mission_go', 'mission_escape', 'rip_go', 'rip_loot', 'rip_trouble'];
+const MASKED = ['petty_burglary', 'petty_cars', 'mission_guard', 'mission_nerves', 'mission_change', 'mission_witness', 'mission_go', 'mission_escape', 'rip_go', 'rip_loot', 'rip_trouble', 'uw_port'];
 const CONTRACT = ['hit_known', 'hit_prep', 'hit_go', 'hit_escape', 'hit_manhunt', ...HITS.map((h) => `hit_${h.id}`)];
 export const gearFor = (id: string | undefined): Gear | undefined => (!id ? undefined : MASKED.includes(id) ? 'mask' : CONTRACT.includes(id) ? 'shades' : undefined);
 

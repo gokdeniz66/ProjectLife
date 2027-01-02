@@ -1,5 +1,5 @@
 import { careerById, programById } from '../content/careers';
-import { missionById, racketById } from '../content/assets';
+import { isLife, missionById, racketById } from '../content/assets';
 import { GANGS } from './names';
 import { addChar, all, byKind, changeRel, childrenOf, parentsOf, partnerOf, setKind } from './people';
 import { addCash, startSalary } from './money';
@@ -221,6 +221,7 @@ export function leaveCrime(s: GameState) {
   s.crime.gang = null;
   s.crime.rackets = [];
   s.crime.trap = null;
+  for (const k of ['c_dock', 'c_customs', 'c_cop', 'owe']) delete s.flags[k];
   s.crime.heat = Math.round(s.crime.heat * 0.6);
   s.flags.redeemed = s.age;
   s.scheduled = s.scheduled.filter((e) => !e.id.startsWith('mission_'));
@@ -230,7 +231,7 @@ export function leaveCrime(s: GameState) {
 
 export function arrest(s: GameState, charge: string, years: [number, number], evidence = 50) {
   if (s.prison || !s.alive) return;
-  s.scheduled = s.scheduled.filter((e) => !e.id.startsWith('mission_') && !e.id.startsWith('sys_arrest') && !e.id.startsWith('sys_trial'));
+  s.scheduled = s.scheduled.filter((e) => !e.id.startsWith('mission_') && !e.id.startsWith('sys_arrest') && !/^sys_(trial|lawyer|hearing)/.test(e.id));
   const yrs = s.age < 16 ? 0 : s.age < 18 ? Math.min(1, years[1]) : int(s, years[0], years[1]) + Math.min(3, s.crime.convictions.length);
   cine(s, 'arrest', undefined, { charge: `@charges.${charge}` });
   queue(s, 'sys_arrest', 0, {}, { charge: `@charges.${charge}`, chargeId: charge, years: yrs, evidence, amt: nice(2500 + Math.min(25, yrs) * 3500) });
@@ -241,9 +242,16 @@ export function convict(s: GameState, charge: string, years: number, fine: numbe
   if (fine) addCash(s, -fine);
   s.stats.reputation = clamp(s.stats.reputation - 6 - years * 2);
   if (years > 0) imprison(s, years);
+  // A real sentence comes with a second bill: what crime brought in goes back.
+  if (years > 0 && s.crime.dirty + (s.flags.shaky ?? 0) >= 6000) queue(s, 'sys_seize', 0);
 }
 
 export function imprison(s: GameState, years: number) {
+  // The very biggest names go to the heaviest wing in the country.
+  const heavy = (crimeRank(s) >= 5 && years >= 4) || isLife(years);
+  delete s.flags.ebi;
+  if (heavy && !s.flags.crown) s.flags.ebi = s.age;
+  for (const k of ['c_dock', 'c_customs', 'c_cop']) delete s.flags[k];
   s.crime.trap = null;
   for (const k of ['wanted', 'wanted_hid', 'wanted_robbery']) delete s.flags[k];
   s.prison = { yearsLeft: years, sentence: years, behaviour: 55, respect: clamp(20 + s.crime.rep * 0.5), since: s.age };
@@ -254,7 +262,7 @@ export function imprison(s: GameState, years: number) {
   if (p) changeRel(s, p.id, -12);
   for (const c of parentsOf(s)) changeRel(s, c.id, -6);
   if (!byKind(s, 'inmate').length) addChar(s, 'inmate', { age: Math.max(18, s.age + int(s, -4, 14)), rel: 45, gender: 'm' });
-  milestone(s, 'jailed', undefined, { years });
+  milestone(s, s.flags.ebi ? 'ebi' : 'jailed', undefined, { years });
 }
 
 export function release(s: GameState) {
@@ -263,7 +271,9 @@ export function release(s: GameState) {
   s.flags.released = s.age;
   milestone(s, 'released');
   cine(s, 'release');
+  delete s.flags.ebi;
   queue(s, 'sys_release', 0);
+  if (s.flags.crown && !s.flags.new_identity) queue(s, 'sys_newname', 0);
   const p = partnerOf(s);
   if (s.flags.engaged && p && !s.scheduled.some((e) => e.id === 'sys_wedding')) queue(s, 'sys_wedding', 1, { p: p.id });
 }
@@ -279,7 +289,7 @@ export function startMission(s: GameState, id: string, prep = 0) {
 export function missionOdds(s: GameState, id: string, prep: number) {
   const m = missionById(id);
   const g = s.crime.gang;
-  return clamp(m.base + (streetSense(s) - 50) / 160 + (g ? (g.loyalty - 50) / 320 : -0.04) + prep / 100 - s.crime.heat / 420, 0.06, 0.9);
+  return clamp(m.base + (streetSense(s) - 50) / 160 + (g ? (g.loyalty - 50) / 320 : -0.04) + prep / 100 + (s.flags.phones ? 0.04 : 0) - s.crime.heat / 420, 0.06, 0.9);
 }
 
 export function addRacket(s: GameState, id: string) {

@@ -131,7 +131,24 @@ export const system: EventTexts = {
     silent: ['Zwijgen.', 'Je telt de tegels op de muur. Honderdtwaalf. Ze weten niet meer dan toen je binnenkwam.'],
     confess: ['Bekennen.', 'Het komt eruit als water. De rechercheur zet de recorder uit en zegt: "Dit gaat schelen."'],
     lie: ['Een alibi verzinnen.', 'Het is zo saai dat het wel waar moet zijn.', 'Het is een goed verhaal. Jammer van de camera aan de overkant.'],
+    crown: ['Kroongetuige worden.', 'Je vertelt alles, over iedereen, weken achter elkaar. Je straf wordt gehalveerd. Van je oude leven blijft alleen jij over, en zelfs dat niet onder je eigen naam.'],
     snitch: ['Namen noemen.', 'Je hoort jezelf praten. Elke naam is een deur die dichtgaat. Je straf wordt korter, je lijst met vijanden langer.'] } },
+  sys_lawyer: { t: 'Wie staat er naast je?', d: 'De aanklacht is {{charge}}. De eis: {{years}}. Je mag één telefoontje plegen voor een advocaat.', c: {
+    duty: ['De advocaat die je krijgt toegewezen.', 'Ze heeft vandaag nog vier andere zaken. Jouw dossier leest ze in de lift.'],
+    good: ['Een goede advocaat ({{amt}}).', 'Hij stelt veel vragen en schrijft alles op. "Dit kunnen we gebruiken," zegt hij twee keer.'],
+    top: ['De beste strafpleiter van het land ({{top}}).', 'Hij kent de rechter, de officier en de zwakke plek in elk dossier. De pers staat al op de stoep.'] } },
+  sys_hearing: { t: 'Staat u op', d: 'De zaak: {{charge}}. De officier eist {{years}}. De rechter kijkt over haar bril. "Wat wilt u de rechtbank zelf vertellen?" Het wordt heel stil in de zaal.', c: {
+    silent: ['"Ik beroep me op mijn zwijgrecht."', 'Zonder jouw verhaal past het hunne niet. Te weinig bewijs. Vrijspraak.', 'De rechter knikt en schrijft iets op. {{years}}. Je had ook niets kunnen zeggen wat dat veranderde.'],
+    confess: ['Bekennen.', 'Het kost je drie zinnen. "Dat telt mee," zegt de rechter. {{short}}.'],
+    lie: ['Liegen.', 'Je gelooft het zelf bijna. De rechter gelooft het helemaal. Vrijspraak.', 'De officier laat een filmpje zien. Jij staat erop, op het tijdstip dat je zei te slapen. {{more}}.'] } },
+  sys_seize: { t: 'Pluk ze', d: 'Een vrouw met een rekenmachine zit tegenover je. "Misdaad mag niet lonen," zegt ze vriendelijk. De staat wil {{amt}} terug. Alles waar geen eerlijk verhaal bij hoort: het geld, en als dat niet genoeg is ook je huizen.', c: {
+    hand: ['Alles afgeven.', 'Ze plakken stickers op je spullen, zelfs op de tv. Wat goed was witgewassen of verstopt, staat niet op haar lijst.'],
+    fight: ['Je advocaat erop zetten.', 'Hij praat drie dagen over bonnetjes. Ze nemen minder dan de helft mee.', 'De rechtbank gelooft geen enkel bonnetje. Ze nemen alles mee.'],
+    hide: ['Snel nog iets wegstoppen.', 'Eén telefoontje, één muur, één neef die niets vraagt. Een deel staat op geen enkele lijst.', 'Je neef blijkt wel vragen te stellen. Aan de politie. Alles is weg, en je straf wordt er niet korter van.'] } },
+  sys_newname: { t: 'Een ander leven', d: 'Een vrouw schuift een paspoort over de tafel. Jouw foto, een andere naam: {{name}}. "U woont vanaf vandaag in {{town}}. Uw voornaam mag u houden. De rest van uw leven niet."', c: {
+    alone: ['Alleen gaan.', 'Een flat in {{town}}, een bed, een pan. De buurvrouw vraagt waar je vandaan komt. Je hebt het antwoord geoefend.'],
+    family: ['Je gezin meenemen.', 'In de auto oefenen jullie de nieuwe achternaam tot iedereen moet lachen. Achter je wordt een hele familie kleiner in de spiegel.'],
+    stay: ['Weigeren en je eigen naam houden.', '"Dan kunnen wij u niet beschermen," zegt ze. Je loopt naar buiten als jezelf. Dat voelt goed, en dat is precies het probleem.'] } },
   sys_trial: { t: 'Staat u op', d: 'De zaak: {{charge}}. De eis: {{years}}. Op de publieke tribune zit iemand die je kent, en die kijkt naar de grond.', c: {
     guilty: ['Schuld bekennen.', '"Dat siert u," zegt de rechter. {{short}}. De hamer klinkt kleiner dan in films.'],
     duty: ['Vertrouwen op de toegewezen advocaat.', 'Ze heeft een vlek op haar toga en een geheugen als een archief. Vrijspraak.', 'Hij noemt je twee keer bij de verkeerde naam. {{years}}.'],

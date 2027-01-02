@@ -5,7 +5,10 @@ import { bankrupt, netWorth } from '../../engine/money';
 import { byKind, changeRel, childrenOf, has, parentsOf, partnerOf } from '../../engine/people';
 import { clamp, nice, pick, range } from '../../engine/rng';
 import { inherit, jobVar } from '../../engine/core';
-import { isLife, missionById, type MissionDef } from '../assets';
+import { isLife, LIFE, missionById, type MissionDef } from '../assets';
+import { LAST } from '../../engine/names';
+import { otherCity } from '../../engine/trap';
+import { becomeCrown, claimable, crownOffer, newIdentity, payFrom, seize } from '../../engine/underworld';
 import type { EventDef, GameState, Vars } from '../../engine/types';
 
 const ANY: [number, number] = [0, 130];
@@ -14,8 +17,18 @@ const sys = (id: string, cat: EventDef['cat'], rest: Omit<EventDef, 'id' | 'cat'
 
 const toTrial = (s: GameState, v: Vars, ev: number, cut = 0) => {
   const years = Math.max(0, n(v, 'years') - cut);
-  queue(s, years > 0 ? 'sys_trial' : 'sys_court', 0, {}, { ...v, years, short: isLife(years) ? 25 : Math.max(1, Math.round(years * 0.6)), evidence: clamp(n(v, 'evidence') + ev, 5, 95) });
+  queue(s, years > 0 ? 'sys_lawyer' : 'sys_court', 0, {}, { ...v, years, top: n(v, 'amt') * 3, short: isLife(years) ? 25 : Math.max(1, Math.round(years * 0.6)), evidence: clamp(n(v, 'evidence') + ev, 5, 95) });
 };
+/** 0 appointed, 1 good, 2 the best there is. It weighs on the evidence and on the sentence. */
+const lawyer = (s: GameState, v: Vars, law: number) => {
+  payFrom(s, law === 2 ? n(v, 'top') : law === 1 ? n(v, 'amt') : 0);
+  s.flags.law = law;
+  const life = isLife(n(v, 'years'));
+  const years = life ? LIFE : Math.max(1, n(v, 'years') - law);
+  queue(s, 'sys_hearing', 0, {}, { ...v, law, years, more: life ? LIFE : years + 2, short: life ? 27 - law * 2 : Math.max(1, Math.round(years * (0.7 - law * 0.08))) });
+};
+const means = (s: GameState) => s.cash + s.crime.dirty;
+const sentence = (s: GameState, v: Vars, key: string) => convict(s, String(v.chargeId), n(v, key), 0);
 const mission = (s: GameState, v: Vars, prep: number, next: string) => queue(s, next, 0, {}, { ...v, prep: n(v, 'prep') + prep });
 /** A job that goes as planned right away when time is short, and never quite does otherwise. */
 const twist = (s: GameState) => (s.mode === 'short' ? 'mission_go' : pick(s, TWISTS));
@@ -159,11 +172,29 @@ export const system: EventDef[] = [
     { id: 'silent', fx: { con: 1, major: true, do: (s, _c, v) => toTrial(s, v, -8) } },
     { id: 'confess', fx: { hap: 2, rep: 2, major: true, do: (s, _c, v) => toTrial(s, v, 14, n(v, 'years') > 1 ? 1 : 0) } },
     { id: 'lie', p: ['con', 0.42], fx: { con: 4, major: true, do: (s, _c, v) => toTrial(s, v, -22) }, lose: { con: -4, major: true, do: (s, _c, v) => toTrial(s, v, 18) } },
-    { id: 'snitch', if: (s) => !!s.crime.gang || byKind(s, 'contact').length > 0, fx: { crim: -14, rep: 2, hap: -5, flag: 'snitch', major: true, do: (s, _c, v) => {
+    { id: 'crown', if: (s, _c, v) => crownOffer(s, v), fx: { crim: -40, hap: -9, rep: 4, flag: 'snitch', major: true, do: (s, _c, v) => becomeCrown(s, n(v, 'years'), String(v.chargeId)) } },
+    { id: 'snitch', if: (s, _c, v) => !crownOffer(s, v) && (!!s.crime.gang || byKind(s, 'contact').length > 0), fx: { crim: -14, rep: 2, hap: -5, flag: 'snitch', major: true, do: (s, _c, v) => {
       byKind(s, 'contact').forEach((c) => { changeRel(s, c.id, -60); c.kind = 'rival'; c.away = 'prison'; });
       s.crime.gang = null; s.crime.rackets = [];
       queue(s, 'snitch_revenge', 6);
       toTrial(s, v, -10, Math.ceil(n(v, 'years') * 0.6)); } } } ] }),
+  sys('sys_lawyer', 'legal', { choices: [
+    { id: 'duty', fx: { do: (s, _c, v) => lawyer(s, v, 0) } },
+    { id: 'good', need: { ok: (s, _c, v) => means(s) >= n(v, 'amt'), why: 'cash' }, fx: { con: 2, do: (s, _c, v) => lawyer(s, v, 1) } },
+    { id: 'top', need: { ok: (s, _c, v) => means(s) >= n(v, 'top'), why: 'cash' }, fx: { con: 4, do: (s, _c, v) => lawyer(s, v, 2) } } ] }),
+  sys('sys_hearing', 'legal', { choices: [
+    { id: 'silent', p: (_s, _c, v) => 0.88 - n(v, 'evidence') / 100 + n(v, 'law') * 0.13, fx: { hap: 14, con: 4, major: true }, lose: { hap: -16, con: -4, major: true, do: (s, _c, v) => sentence(s, v, 'years') } },
+    { id: 'confess', fx: { hap: -10, rep: 3, major: true, do: (s, _c, v) => sentence(s, v, 'short') } },
+    { id: 'lie', p: (s, _c, v) => 0.9 - n(v, 'evidence') / 100 + n(v, 'law') * 0.1 + (s.stats.confidence - 45) / 200, fx: { hap: 12, con: 8, major: true }, lose: { hap: -19, rep: -5, major: true, do: (s, _c, v) => sentence(s, v, 'more') } } ] }),
+  sys('sys_seize', 'legal', { vars: (s) => ({ amt: claimable(s) }), choices: [
+    { id: 'hand', fx: { hap: -9, major: true, do: (s) => seize(s) } },
+    { id: 'fight', p: (s) => 0.28 + (s.flags.law ?? 0) * 0.2, fx: { hap: -2, con: 3, major: true, do: (s) => seize(s, 0.45) }, lose: { hap: -12, major: true, do: (s) => seize(s) } },
+    { id: 'hide', if: (s) => s.crime.dirty >= 5000, p: ['con', 0.42], fx: { con: 5, hap: 2, major: true, do: (s) => { const d = Math.round(s.crime.dirty * 0.55); s.crime.dirty -= d; s.flags.stash = (s.flags.stash ?? 0) + d; seize(s); } },
+      lose: { hap: -13, behave: -15, major: true, do: (s) => { seize(s); if (s.prison && !isLife(s.prison.sentence)) s.prison.yearsLeft += 1; } } } ] }),
+  sys('sys_newname', 'legal', { where: 'free', vars: (s) => ({ name: `${s.name} ${pick(s, LAST.filter((x) => x !== s.surname))}`, town: otherCity(s) }), choices: [
+    { id: 'alone', fx: { hap: -9, con: 4, major: true, do: (s, _c, v) => newIdentity(s, String(v.name).slice(s.name.length + 1), String(v.town), false) } },
+    { id: 'family', if: (s) => !!partnerOf(s) || childrenOf(s).some((c) => c.alive && c.age < 18), fx: { hap: -2, cash: -3000, major: true, do: (s, _c, v) => newIdentity(s, String(v.name).slice(s.name.length + 1), String(v.town), true) } },
+    { id: 'stay', fx: { hap: 5, con: 6, major: true, do: (s) => queue(s, 'snitch_revenge', 1) } } ] }),
   sys('sys_trial', 'legal', { choices: [
     { id: 'guilty', fx: { hap: -12, major: true, do: (s, _c, v) => convict(s, String(v.chargeId), n(v, 'short'), 0) } },
     { id: 'duty', p: (_s, _c, v) => 0.92 - n(v, 'evidence') / 100, fx: { hap: 14, con: 5, major: true }, lose: { hap: -17, con: -5, major: true, do: (s, _c, v) => convict(s, String(v.chargeId), n(v, 'years'), 0) } },

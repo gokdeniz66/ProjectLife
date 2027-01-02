@@ -41,7 +41,7 @@ npm run typecheck  # alleen typecontrole
 
 **Kort leven.** `leap` in `src/engine/life.ts` bepaalt hoeveel jaar een sprong duurt, `PASSING` in `src/engine/director.ts` wat er onderweg vanzelf gebeurt, en `src/content/events/crossroads.ts` bevat de grote keuzes die alleen daar voorkomen.
 
-**Onderwereld.** Klusjes, grote klussen, vaste inkomsten en moordopdrachten staan als getallen in `src/content/assets.ts`. De regels van de huurmoordenaar staan in `src/engine/hitman.ts`, zijn verhaal in `src/content/events/hitman.ts`. Het traphuis, de vlucht en gezocht zijn staan in `src/engine/trap.ts` en `src/content/events/trap.ts`. Steden komen uit `CITIES` in `src/engine/names.ts`. `serveTime` in `src/engine/life.ts` spoelt door tot je vrijkomt.
+**Onderwereld.** Klusjes, grote klussen, vaste inkomsten en moordopdrachten staan als getallen in `src/content/assets.ts`. De regels van de huurmoordenaar staan in `src/engine/hitman.ts`, zijn verhaal in `src/content/events/hitman.ts`. Het traphuis, de vlucht en gezocht zijn staan in `src/engine/trap.ts` en `src/content/events/trap.ts`. Steden komen uit `CITIES` in `src/engine/names.ts`. `serveTime` in `src/engine/life.ts` spoelt door tot je vrijkomt. De haven, geldezels, omgekochte contacten, gekraakte telefoons, de kroongetuige, aanslagen, vergismoord, ripdeals, pluk-ze en de zwaarbewaakte gevangenis staan in `src/engine/underworld.ts` en `src/content/events/underworld.ts`; per twee jaar gebeurt er hooguit één zo'n voorval.
 
 **Taal.** Kopieer `src/i18n/locales/en`, vertaal de bestanden en voeg de taal toe aan `LANGS` in `src/i18n/index.ts`.
 
@@ -49,7 +49,7 @@ npm run typecheck  # alleen typecontrole
 
 **Vermomming.** `gearFor` in `src/game/look.ts` bepaalt bij welke klussen de speler een bivakmuts of een petje met zonnebril draagt. `disguised` in `src/scenes/kit.ts` tekent dat.
 
-**Actiescènes.** `src/game/shots.ts` koppelt een uitkomst aan een kort filmpje (huurmoord, schietpartij, traphuis binnenvallen). `src/scenes/shots.ts` tekent ze en bepaalt wanneer welk geluid valt. Geen bloed of wonden; houd het op hooguit drie flitsen per seconde.
+**Actiescènes.** `src/game/shots.ts` koppelt een uitkomst aan een kort filmpje (huurmoord, schietpartij, traphuis binnenvallen). `src/scenes/shots.ts` tekent ze en bepaalt wanneer welk geluid valt. Een inval is op meer manieren gefilmd (`TAKES`): als filmscène, bodycam, warmtebeeld vanuit de lucht, door het dak, bewakingscamera's of van opzij. Binnen één leven komt steeds een andere. Ze staan in `src/scenes/raid.ts`; voor een nieuwe voeg je daar een tekenaar toe en zet je de naam in `TAKES`. Geen bloed of wonden; houd het op hooguit drie flitsen per seconde.
 
 **Saves.** Verandert de vorm van `GameState`, verhoog dan de versie en voeg een stap toe in `src/persistence/migrate.ts`, zodat oude levens blijven werken.
 

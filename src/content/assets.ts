@@ -50,6 +50,13 @@ export const PETTY: PettyDef[] = [
   { id: 'cars', rank: 2, min: 4000, max: 20000, base: 0.5, heat: 15, rep: 4, years: [1, 3], minAge: 18, charge: 'theft' },
   { id: 'fraud', rank: 2, min: 5000, max: 42000, base: 0.47, heat: 12, rep: 5, years: [1, 4], minAge: 20, charge: 'fraud' },
 ];
+/** People with a uniform or a pass, who look the other way for a price. */
+export const CONTACTS: { id: string; cost: number; rank: number; base: number }[] = [
+  { id: 'dock', cost: 12000, rank: 2, base: 0.78 },
+  { id: 'customs', cost: 30000, rank: 3, base: 0.68 },
+  { id: 'cop', cost: 40000, rank: 3, base: 0.62 },
+];
+export const PHONES = 15000;
 export const pettyById = (id: string) => PETTY.find((p) => p.id === id)!;
 
 export interface MissionDef { id: string; rank: number; stake: number; min: number; max: number; base: number; heat: number; rep: number; years: [number, number]; charge: string; /** First story moment, when it is not the usual table and plan. */ start?: string }

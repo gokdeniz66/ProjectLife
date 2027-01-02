@@ -90,6 +90,8 @@ it('arrests, convicts and releases', () => {
   convict(s, 'theft', 2, 500);
   expect(s.prison).toMatchObject({ yearsLeft: 2 });
   expect(s.job).toBeNull();
+  // The bill for what crime brought in comes first.
+  pump(s); finish(s, () => undefined);
   let guard = 0;
   while (s.prison && s.alive && guard++ < 12) { ageUp(s); finish(s, (id) => ({ pr_escape: 'stay', pr_parole: 'angry' })[id]); }
   expect(s.prison).toBeNull();

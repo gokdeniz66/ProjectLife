@@ -13,7 +13,7 @@ export const otherCity = (s: GameState) => pick(s, CITIES.filter((c) => c !== s.
 export function raidChance(s: GameState) {
   const t = s.crime.trap;
   if (!t) return 0;
-  return clamp((0.03 + s.crime.heat / 230 + t.size * 0.03 + t.talk * 0.05) * (t.secure.includes('lookout') ? 0.65 : 1), 0.02, 0.7);
+  return clamp((0.03 + s.crime.heat / 230 + t.size * 0.03 + t.talk * 0.05) * (t.secure.includes('lookout') ? 0.65 : 1) * (s.flags.c_cop ? 0.6 : 1), 0.02, 0.7);
 }
 
 export function openTrap(s: GameState) {

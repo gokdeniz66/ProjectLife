@@ -6,6 +6,7 @@ import { clamp, nice, pick } from '../../engine/rng';
 import type { EventDef, GameState } from '../../engine/types';
 import { MISSIONS, propertyById, RACKETS } from '../assets';
 import { trapEvents } from './trap';
+import { underworldRoads } from './underworld';
 import { CAREERS } from '../careers';
 
 /**
@@ -31,6 +32,7 @@ export const crossroads: EventDef[] = [
     { id: 'books', fx: { grades: 24, int: 9, hap: -2, major: true } },
     { id: 'people', fx: { con: 9, hap: 7, rep: 4, grades: -4, major: true } },
     { id: 'street', fx: { con: 5, crim: 12, heat: 8, rep: -6, grades: -12, major: true, do: (s) => { s.crime.crimes += 1; if (!s.crime.gang) joinGang(s); s.crime.dirty += 1500; } } } ] }),
+  ...underworldRoads.filter((e) => e.id === 'x_port'),
   road('x_work', 'work', [18, 61], { cd: 3, if: (s) => !s.job && !s.education.current && !s.retired && !s.prison && !s.crime.gang && !s.businesses.length,
     vars: (s) => { const c = bestJob(s); return { career: c.id, job: `@jobs.${c.id}.0`, amt: c.pay[0]! }; }, choices: [
       { id: 'aim', p: (s) => 0.62 + (s.stats.intelligence - 50) / 140 - s.crime.convictions.length * 0.08, fx: { con: 6, hap: 7, major: true, do: (s, _c, v) => hire(s, String(v.career)) }, lose: { hap: -3, major: true, do: (s) => hire(s, 'retail') } },
@@ -38,11 +40,13 @@ export const crossroads: EventDef[] = [
       { id: 'school', if: (s) => s.education.level < 4 && s.age < 45, fx: { int: 4, con: 3, major: true, do: (s) => enrol(s, s.education.level < 2 ? 'evening' : s.education.grades >= 50 ? 'ba_business' : 'voc_it') } },
       { id: 'none', fx: { hap: 8, con: -2 } } ] }),
   ...trapEvents.filter((e) => e.id === 'x_trap'),
+  ...underworldRoads.filter((e) => e.id === 'x_tools'),
   road('x_crew', 'crime', [18, 66], { cd: 5, if: (s) => !!s.crime.gang && !s.prison, vars: (s) => ({ gang: s.crime.gang!.name, racket: `@rackets.${nextRacket(s)?.id ?? 'fencing'}` }), choices: [
     { id: 'job', if: (s) => !!nextMission(s), fx: { crim: 3, do: (s) => startMission(s, nextMission(s)!.id, 4) } },
     { id: 'trade', if: (s) => !!nextRacket(s), fx: { crim: 9, con: 3, major: true, do: (s) => { s.crime.crimes += 1; addRacket(s, nextRacket(s)!.id); } } },
     { id: 'chair', if: (s) => !s.crime.gang!.leader && s.crime.rep >= 30, p: (s) => 0.3 + (streetSense(s) - 40) / 110, fx: { crim: 14, con: 8, hap: 6, heat: 8, major: true, do: becomeBoss }, lose: { hp: -24, crim: -4, hap: -8, major: true } },
     { id: 'out', fx: { do: (s) => queue(s, 'sys_leave_gang', 0, {}, { gang: s.crime.gang!.name }) } } ] }),
+  ...underworldRoads.filter((e) => e.id === 'x_deal'),
   road('x_love', 'romance', [19, 62], { cd: 6, if: (s) => !partnerOf(s) && !s.prison, cast: { n: 'new:acquaintance:love' }, choices: [
     { id: 'stay', p: (s) => 0.68 + (s.stats.confidence - 50) / 160, fx: { hap: 12, con: 3, rel: { n: 14 }, major: true, do: (s, c) => startRelationship(s, c.n!) }, lose: { hap: -5, con: -1 } },
     { id: 'number', p: 0.45, fx: { hap: 8, rel: { n: 10 }, major: true, do: (s, c) => startRelationship(s, c.n!) }, lose: { hap: -2 } },

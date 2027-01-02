@@ -7,7 +7,7 @@ import type { GameState, YearSummary } from './types';
 export const equity = (s: GameState) => s.properties.reduce((t, p) => t + p.value - p.mortgage, 0);
 export const bizValue = (s: GameState) => s.businesses.reduce((t, b) => t + b.value, 0);
 export const netWorth = (s: GameState) =>
-  Math.round(s.cash + s.crime.dirty + s.invested + equity(s) + bizValue(s) - s.debt);
+  Math.round(s.cash + s.crime.dirty + (s.flags.stash ?? 0) + s.invested + equity(s) + bizValue(s) - s.debt);
 export const assetsTotal = (s: GameState) =>
   Math.round(s.invested + s.properties.reduce((t, p) => t + p.value, 0) + bizValue(s));
 
@@ -108,7 +108,7 @@ export function yearMoney(s: GameState): YearSummary {
     for (const id of s.crime.rackets) {
       const r = racketById(id);
       const g = s.crime.gang;
-      const mult = running * (g?.leader ? 1 + g.territory / 110 : 0.6) * range(s, 0.65, 1.25);
+      const mult = running * (g?.leader ? 1 + g.territory / 110 : 0.6) * range(s, 0.65, 1.25) * (s.flags.c_customs && ['smuggling', 'substances'].includes(id) ? 1.35 : 1) * (s.flags.ebi ? 0.6 : 1);
       s.crime.dirty += nice(r.income * mult);
       s.crime.heat = clamp(s.crime.heat + r.heat * (s.prison ? 0.2 : 1));
     }

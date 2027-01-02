@@ -111,7 +111,7 @@ it('robs a rival for money or stock, with trouble when it fails', () => {
 it('lives in real Dutch cities and shows the trap house in criminal lives of both modes', () => {
   const ids = new Set(EVENTS.filter((e) => /^(trap_|chase_|wanted_|rip_|x_trap)/.test(e.id)).map((e) => e.id));
   const n: Record<string, number> = {};
-  for (const mode of ['full', 'short'] as const) for (let seed = 1; seed <= 60; seed++) {
+  for (const mode of ['full', 'short'] as const) for (let seed = 1; seed <= (mode === 'short' ? 220 : 130); seed++) {
     const s = live(seed, 'crime', undefined, undefined, mode);
     expect(CITIES as readonly string[]).toContain(s.hometown);
     for (const h of s.history) if (ids.has(h.e)) n[h.e] = (n[h.e] ?? 0) + 1;

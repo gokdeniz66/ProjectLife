@@ -35,7 +35,7 @@ export function ShotFilm({ scene, onDone }: { scene: ShotScene; onDone: () => vo
     let prev = 0;
     let fired = 0;
     let bang = -9;
-    const jolts = { shot: 1, kick: 0.45, crash: 0.6 } as Record<string, number>;
+    const jolts = { shot: 1, kick: 0.45, crash: 0.6, boom: 1.6 } as Record<string, number>;
     let force = 0;
     let raf = 0;
     const loop = (ms: number) => {

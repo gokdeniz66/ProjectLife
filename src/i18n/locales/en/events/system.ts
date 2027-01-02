@@ -131,7 +131,24 @@ export const system: EventTexts = {
     silent: ['Say nothing.', 'You count the tiles on the wall. A hundred and twelve. They know no more than when you came in.'],
     confess: ['Confess.', 'It pours out like water. The detective stops the recorder and says: "This will count in your favour."'],
     lie: ['Invent an alibi.', 'It is so dull that it has to be true.', 'It is a good story. Shame about the camera across the street.'],
+    crown: ['Become a crown witness.', 'You tell everything, about everyone, for weeks on end. Your sentence is halved. Of your old life only you remain, and not even under your own name.'],
     snitch: ['Name names.', 'You hear yourself talking. Every name is a door closing. Your sentence gets shorter, your list of enemies longer.'] } },
+  sys_lawyer: { t: 'Who stands beside you?', d: 'The charge is {{charge}}. The demand: {{years}}. You get one phone call to find a lawyer.', c: {
+    duty: ['The lawyer you are assigned.', 'She has four other cases today. She reads your file in the lift.'],
+    good: ['A good lawyer ({{amt}}).', 'He asks a lot of questions and writes everything down. "We can use this," he says, twice.'],
+    top: ['The best defence lawyer in the country ({{top}}).', 'He knows the judge, the prosecutor and the weak spot in every file. The press is already on the steps.'] } },
+  sys_hearing: { t: 'All rise', d: 'The case: {{charge}}. The prosecutor demands {{years}}. The judge looks over her glasses. "What would you like to tell the court yourself?" The room goes very quiet.', c: {
+    silent: ['"I invoke my right to remain silent."', 'Without your story, theirs does not fit. Not enough evidence. Acquitted.', 'The judge nods and writes something down. {{years}}. Nothing you could have said would have changed that.'],
+    confess: ['Confess.', 'It takes you three sentences. "That will count," says the judge. {{short}}.'],
+    lie: ['Lie.', 'You almost believe it yourself. The judge believes all of it. Acquitted.', 'The prosecutor plays a video. You are in it, at the time you said you were asleep. {{more}}.'] } },
+  sys_seize: { t: 'Crime must not pay', d: 'A woman with a calculator is sitting opposite you. "Crime must not pay," she says kindly. The state wants {{amt}} back. Everything without an honest story behind it: the money, and if that is not enough your houses too.', c: {
+    hand: ['Hand over everything.', 'They put stickers on your things, even on the TV. What was laundered well or hidden away is not on her list.'],
+    fight: ['Put your lawyer on it.', 'He talks about receipts for three days. They take less than half.', 'The court does not believe a single receipt. They take everything.'],
+    hide: ['Quickly hide something.', 'One phone call, one wall, one cousin who asks nothing. Part of it is on nobody\'s list.', 'Your cousin does ask questions after all. To the police. Everything is gone, and it does not make your sentence any shorter.'] } },
+  sys_newname: { t: 'Another life', d: 'A woman slides a passport across the table. Your photo, another name: {{name}}. "From today you live in {{town}}. You may keep your first name. Not the rest of your life."', c: {
+    alone: ['Go alone.', 'A flat in {{town}}, a bed, a pan. The neighbour asks where you are from. You have practised the answer.'],
+    family: ['Take your family with you.', 'In the car you practise the new surname until everyone is laughing. Behind you an entire family gets smaller in the mirror.'],
+    stay: ['Refuse and keep your own name.', '"Then we cannot protect you," she says. You walk outside as yourself. It feels good, and that is exactly the problem.'] } },
   sys_trial: { t: 'All rise', d: 'The case: {{charge}}. The demand: {{years}}. In the public gallery sits someone you know, looking at the floor.', c: {
     guilty: ['Plead guilty.', '"That does you credit," says the judge. {{short}}. The gavel sounds smaller than in films.'],
     duty: ['Trust the court-appointed lawyer.', 'She has a stain on her gown and a memory like an archive. Acquitted.', 'He gets your name wrong twice. {{years}}.'],

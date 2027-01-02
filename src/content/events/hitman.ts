@@ -1,5 +1,6 @@
 import { die, leaveCrime, queue } from '../../engine/core';
 import { caughtKilling, hitOdds, killed } from '../../engine/hitman';
+import { wrongMan } from '../../engine/underworld';
 import { changeRel } from '../../engine/people';
 import { chance, clamp, int } from '../../engine/rng';
 import type { Cast, ChoiceDef, EventDef, GameState, Vars } from '../../engine/types';
@@ -32,7 +33,7 @@ export const hitman: EventDef[] = [
     { id: 'tonight', fx: { con: 2, do: (s, c, v) => on(s, c, v, 'hit_go') } },
     { id: 'off', fx: { hap: 5, crim: -5, do: (s) => angry(s, 0.25) } } ] }),
   hit('hit_go', { choices: [
-    { id: 'do', p: (s, _c, v) => hitOdds(s, String(v.hid), prep(v)), fx: { hap: -13, major: true, do: killed },
+    { id: 'do', p: (s, _c, v) => hitOdds(s, String(v.hid), prep(v)), fx: { hap: -13, major: true, do: (s, c, v) => { killed(s, c, v); if (!c.t && wrongMan(s, prep(v))) queue(s, 'uw_wrong', 0, {}, { amt: Number(v.amt) }); } },
       lose: { hap: -10, major: true, do: (s, c, v) => { s.crime.heat = clamp(s.crime.heat + 20); on(s, c, v, 'hit_escape'); } } },
     { id: 'cannot', fx: { hap: 6, con: -3, crim: -8, major: true, do: (s) => angry(s, 0.4) } } ] }),
   hit('hit_escape', { choices: [

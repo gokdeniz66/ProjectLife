@@ -65,7 +65,7 @@ export function term(lang: Lang, key: string): string {
 export const kin = (lang: Lang, c: Character) => pack(lang).kin[c.kind][c.gender === 'm' ? 0 : 1];
 export const fullName = (c: Character) => `${c.first} ${c.last}`.trim();
 
-const YEAR_VARS = new Set(['years', 'short']);
+const YEAR_VARS = new Set(['years', 'short', 'more']);
 const TERMINAL = /^(\w+?)_(he|He|him|his|His|himself|rel|Rel|age)$/;
 
 /** Fills a story template. Unknown placeholders stay visible on purpose: the tests look for them. */
@@ -75,7 +75,7 @@ export function fill(lang: Lang, template: string, s: GameState, cast: Cast = {}
     if (key in vars) {
       const v = vars[key]!;
       if (typeof v === 'string') return v.startsWith('@') ? term(lang, v) : v;
-      if (key === 'amt') return money(lang, v);
+      if (key === 'amt' || key === 'top') return money(lang, v);
       return YEAR_VARS.has(key) ? years(lang, v) : num(lang, v);
     }
     if (key === 'hometown') return s.hometown;

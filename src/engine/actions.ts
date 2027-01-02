@@ -1,8 +1,9 @@
-import { BUSINESSES, MISSIONS, PETTY, PROPERTIES, RACKETS, businessById, isLife, SECURITY, TRAPS, missionById, pettyById, propertyById, racketById } from '../content/assets';
+import { BUSINESSES, MISSIONS, PETTY, PROPERTIES, RACKETS, businessById, isLife, SECURITY, TRAPS, CONTACTS, missionById, pettyById, PHONES, propertyById, racketById } from '../content/assets';
 import { CAREERS, PROGRAMS, careerById, programById } from '../content/careers';
 import { BIZ_NAMES } from './names';
 import { cookTrap, openTrap, raidChance, sellTrap, startRip, trapSize, trouble, type Sale } from './trap';
 import { hitBlock, startHit } from './hitman';
+import { dealSize, hasContact, inEbi, payFrom } from './underworld';
 import { addChar, byKind, childrenOf, has, LOVE, parentsOf, partnerOf } from './people';
 import { addRacket, arrest, breakUp, crimeRank, endJob, enrol, joinGang, leaveCrime, milestone, queue, raise, retire, startMission, streetSense } from './core';
 import { addCash, bankrupt, netWorth, ownHome } from './money';
@@ -14,7 +15,7 @@ import { chance, clamp, int, nice, pick, rand, range } from './rng';
 import type { Cast, Fx, GameState, HistoryEntry, Vars } from './types';
 
 /** Why an action is unavailable; translated under ui:block. */
-export type Block = 'energy' | 'age' | 'cash' | 'edu' | 'field' | 'grades' | 'int' | 'con' | 'app' | 'health' | 'rep' | 'record' | 'busy' | 'prison' | 'rank' | 'rel' | 'done' | 'dirty' | 'none' | 'bank' | 'event' | 'job' | 'gang' | 'stock' | 'full' | 'wanted';
+export type Block = 'energy' | 'age' | 'cash' | 'edu' | 'field' | 'grades' | 'int' | 'con' | 'app' | 'health' | 'rep' | 'record' | 'busy' | 'prison' | 'rank' | 'rel' | 'done' | 'dirty' | 'none' | 'bank' | 'event' | 'job' | 'gang' | 'stock' | 'full' | 'wanted' | 'ebi';
 
 export interface ActionResult { o: 0 | 1; cast?: Cast; vars?: Vars; fx?: Fx; major?: boolean; silent?: boolean; /** Recorded under another name when the outcome is a different story. */ as?: string }
 
@@ -399,6 +400,8 @@ const DEFS: ActionDef[] = [
       const amt = nice(from * rate);
       s.crime.dirty -= from;
       s.cash += amt;
+      // Without a real business behind it, the story on paper falls apart once a prosecutor looks.
+      if (!front && !s.businesses.length) s.flags.shaky = (s.flags.shaky ?? 0) + amt;
       return win(undefined, { amt }, { heat: from > 60000 ? 7 : 3 });
     },
   },
@@ -454,11 +457,38 @@ const DEFS: ActionDef[] = [
   { id: 'trap_close', energy: 0, block: (s) => (s.crime.trap ? free(s) : 'none'), run: (s) => { const t = s.crime.trap!; const amt = nice(t.stock * 0.4); s.crime.trap = null; return win(undefined, { amt }, { amtDirty: 1, heat: -12, hap: 2 }, true); } },
   { id: 'rip', energy: 2, block: (s) => adult(s) ?? (crimeRank(s) < 2 ? 'rank' : s.flags.rip_at === s.age ? 'done' : null), run: (s) => { startRip(s); return { o: 0, silent: true }; } },
   { id: 'contract', energy: 2, block: (s, a) => hitBlock(s, a!), run: (s, a) => { startHit(s, a!); return { o: 0, silent: true }; } },
+  /* people, phones and big money */
+  { id: 'port', energy: 1, block: (s) => (s.prison ? 'prison' : s.age < 14 || s.age > 28 ? 'age' : s.flags.wanted ? 'wanted' : s.flags.port_at === s.age ? 'done' : s.crime.rep < 2 ? 'rank' : null), run: (s) => { s.flags.port_at = s.age; s.crime.left = false; queue(s, 'uw_port', 0); return { o: 0, silent: true }; } },
+  { id: 'mule', energy: 1, block: (s) => (s.prison ? 'prison' : s.age < 16 || s.age > 30 ? 'age' : s.flags.mule ? 'done' : null), run: (s) => { s.flags.mule = s.age; s.crime.crimes += 1; queue(s, 'uw_mule_bank', 1); return win(undefined, undefined, { cash: 1200, crim: 2, hap: 2 }); } },
+  {
+    id: 'bribe', energy: 1,
+    block: (s, a) => { const d = CONTACTS.find((x) => x.id === a); return adult(s) ?? (!d ? 'none' : hasContact(s, d.id) ? 'done' : crimeRank(s) < d.rank ? 'rank' : s.crime.dirty + s.cash < d.cost ? 'cash' : null); },
+    run: (s, a) => {
+      const d = CONTACTS.find((x) => x.id === a)!;
+      const vars = { who: `@corrupt.${d.id}` };
+      if (rand(s) < clamp(d.base + (streetSense(s) - 50) / 200, 0.3, 0.92)) { payFrom(s, d.cost); s.flags[`c_${d.id}`] = s.age; return win(undefined, vars, { crim: 3, con: 2 }, true); }
+      if (chance(s, 0.4)) arrest(s, 'bribery', [0, 3], int(s, 45, 75));
+      return lose(undefined, vars, { heat: 12, hap: -3 }, true);
+    },
+  },
+  { id: 'phones', energy: 1, block: (s) => gangBlock(s, false) ?? (s.flags.phones ? 'done' : s.crime.dirty + s.cash < PHONES ? 'cash' : null), run: (s) => { payFrom(s, PHONES); s.flags.phones = s.age; return win(undefined, undefined, { loyal: 6, crim: 2, heat: -6 }, true); } },
+  { id: 'deal', energy: 2, block: (s) => adult(s) ?? (crimeRank(s) < 3 ? 'rank' : s.flags.wanted ? 'wanted' : s.flags.deal_at === s.age || s.flags.owe ? 'done' : null), run: (s) => { s.flags.deal_at = s.age; queue(s, 'uw_deal', 0, {}, { amt: dealSize(s) }); return { o: 0, silent: true }; } },
+  { id: 'stash', energy: 1, block: (s) => (s.prison ? 'prison' : s.crime.dirty < 5000 ? 'dirty' : null), run: (s) => { const amt = nice(s.crime.dirty * 0.5); const from = Math.min(amt, s.crime.dirty); s.crime.dirty -= from; s.flags.stash = (s.flags.stash ?? 0) + Math.round(from * 0.95); return win(undefined, { amt: from }); } },
+  { id: 'unstash', energy: 1, block: (s) => (s.prison ? 'prison' : s.flags.stash ? null : 'none'), run: (s) => { const amt = Math.round(s.flags.stash!); delete s.flags.stash; s.crime.dirty += amt; return win(undefined, { amt }); } },
   { id: 'quitcrime', energy: 1, block: (s) => (s.crime.left || s.crime.rep < 1 ? 'none' : null), run: (s) => { if (s.crime.gang) { queue(s, 'sys_leave_gang', 0, {}, { gang: s.crime.gang.name }); return { o: 0, silent: true }; } leaveCrime(s); return win(undefined, undefined, { hap: 8, con: 3, rep: 4 }, true); } },
 
   /* prison */
   { id: 'p_study', energy: 1, block: (s) => (s.prison ? null : 'none'), run: (s) => { s.flags.p_study = (s.flags.p_study ?? 0) + 1; if (s.flags.p_study >= 3 && s.education.level < 2) { s.education.level = 2; milestone(s, 'secondaryDone'); return lose(undefined, undefined, { int: 5, con: 6, hap: 8, behave: 8 }, true); } return win(undefined, undefined, { int: 4, behave: 7, hap: 1 }); } },
-  { id: 'p_work', energy: 1, block: (s) => (s.prison ? null : 'none'), run: () => win(undefined, undefined, { behave: 9, cash: 600 }) },
+  {
+    id: 'p_message', energy: 1, block: (s) => (!s.prison || !s.crime.gang ? 'gang' : null),
+    run: (s) => {
+      const heavy = inEbi(s);
+      if (rand(s) < (heavy ? 0.58 : 0.78) + (s.stats.intelligence - 50) / 250) return win(undefined, { gang: s.crime.gang!.name }, { loyal: 14, terr: 3, tension: -6, dirty: heavy ? 30000 : 12000, respect: 4, con: 2 });
+      if (!isLife(s.prison!.sentence)) s.prison!.yearsLeft += 1;
+      return lose(undefined, undefined, { behave: -22, loyal: -6, hap: -7 }, true);
+    },
+  },
+  { id: 'p_work', energy: 1, block: (s) => (!s.prison ? 'none' : inEbi(s) ? 'ebi' : null), run: () => win(undefined, undefined, { behave: 9, cash: 600 }) },
   { id: 'p_call', energy: 1, block: (s) => (s.prison && [...parentsOf(s), ...childrenOf(s), ...byKind(s, 'spouse', 'partner', 'sibling')].some((c) => c.alive) ? null : 'none'), run: (s) => { const c = pick(s, [...parentsOf(s), ...childrenOf(s).filter((k) => k.alive), ...byKind(s, 'spouse', 'partner', 'sibling')]); return win({ x: c.id }, undefined, { rel: { x: 10 }, hap: 5 }); } },
   { id: 'p_appeal', energy: 1, block: (s) => (!s.prison ? 'none' : s.flags.appealed === s.age ? 'done' : s.prison.yearsLeft < 1 || isLife(s.prison.sentence) ? 'none' : s.cash < 4000 ? 'cash' : null), run: (s) => { s.flags.appealed = s.age; const p = s.prison!; if (rand(s) < 0.16 + (p.behaviour - 50) / 180) { const n = Math.max(1, Math.round(p.yearsLeft * 0.4)); p.yearsLeft = Math.max(0.5, p.yearsLeft - n); return win(undefined, { n, amt: 4000 }, { amt: -1, hap: 14 }, true); } return lose(undefined, { amt: 4000 }, { amt: -1, hap: -6 }); } },
 ];
@@ -474,6 +504,8 @@ export const styleCost = (s: GameState) => (s.age < 18 ? 60 : s.lifestyle === 'l
 export const loanSize = (s: GameState) => nice(Math.max(5000, s.lastYear.income * 0.4));
 export const canBorrow = (s: GameState, n: number) => {
   const room = Math.max(8000, s.lastYear.income * 5 + (s.invested + s.properties.reduce((t, p) => t + p.value - p.mortgage, 0)) * 0.6) - s.debt - s.properties.reduce((t, p) => t + p.mortgage, 0);
+  // A bank that once closed your account has a long memory.
+  if (s.flags.blacklist && s.age - s.flags.blacklist < 8) return false;
   return n <= room && !(s.bankruptcies && s.flags.ruined && s.age - s.flags.ruined < 5);
 };
 

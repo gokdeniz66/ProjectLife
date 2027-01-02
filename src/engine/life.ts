@@ -6,6 +6,7 @@ import { addChar, agePeople, byKind, changeRel, childrenOf, isFamily, living, mo
 import { arrest, cine, crimeRank, die, endJob, graduate, milestone, queue, release, retire } from './core';
 import { caughtKilling, hitsOf } from './hitman';
 import { trapYear } from './trap';
+import { ebiYear, underworldYear } from './underworld';
 import { addCash, atHome, netWorth, yearMoney } from './money';
 import { bump } from './effects';
 import { dueNow, letPass, mustStop, offerCrossroads, planYear, pump } from './director';
@@ -176,6 +177,7 @@ function healthYear(s: GameState) {
     + (s.lifestyle === 'luxury' ? 3 : s.lifestyle === 'frugal' ? -3 : 0) - Math.min(12, s.debt / 9000) - s.addiction * 0.2
     - (s.prison ? 32 : 0) - (s.illness ? 8 : 0) + Math.min(4, s.properties.length)
     // Some things do not wear off, though leaving that life behind helps.
+    - (s.flags.wrong_man ? 5 : 0)
     - Math.min(14, hitsOf(s) * 3.5) * (s.crime.left ? 0.5 : 1);
   s.stats.happiness = clamp(s.stats.happiness + (base - s.stats.happiness) * 0.24);
 
@@ -207,7 +209,7 @@ function illnessVars(s: GameState) {
 function crimeYear(s: GameState) {
   const c = s.crime;
   const active = c.rackets.length > 0 || !!c.gang;
-  c.heat = clamp(c.heat * (active ? 0.9 : 0.76) - 1);
+  c.heat = clamp(c.heat * (active ? 0.9 : 0.76) - (s.flags.phones ? 4 : 1));
   // Nobody is picked up again in the very year they walk out.
   if (s.prison || s.flags.released === s.age) return;
   if (c.gang) {
@@ -224,7 +226,10 @@ function crimeYear(s: GameState) {
   }
   trapYear(s);
   if (s.scheduled.some((e) => e.id === 'trap_raid' && e.age <= s.age)) return;
-  if (c.heat > 30 && !s.flags.wanted && chance(s, (c.heat - 22) / 190)) {
+  const told = s.scheduled.length;
+  underworldYear(s);
+  if (s.scheduled.length > told) return;
+  if (c.heat > 30 && !s.flags.wanted && chance(s, ((c.heat - 22) / 190) * (s.flags.c_cop ? 0.65 : 1))) {
     const rank = crimeRank(s);
     if (hitsOf(s) && s.age - (s.flags.hit_at ?? 0) <= 3 && chance(s, 0.4)) caughtKilling(s);
     else if (c.heat > 62 || chance(s, 0.35)) {
@@ -247,6 +252,7 @@ function prisonYear(s: GameState) {
   const p = s.prison;
   if (!p) return;
   s.prisonYears += 1;
+  ebiYear(s);
   p.yearsLeft -= 1;
   p.behaviour = clamp(p.behaviour + range(s, -3, 5));
   if (p.yearsLeft >= 1 && p.behaviour >= 72 && chance(s, 0.35)) p.yearsLeft -= 1;
