@@ -6,6 +6,11 @@ type Raw = Record<string, unknown>;
 const STEPS: Record<number, (raw: Raw) => Raw> = {
   // Version 0 was the prototype format, before fame and the wealth log existed.
   0: (raw) => ({ fame: 0, wealthLog: [], happyLog: [], lowWealth: 0, prisonYears: 0, ...raw, v: 1 }),
+  // Version 2: the player is always a man who falls for women. People already in a life stay who they are.
+  1: ({ orientation: _, ...raw }) => ({
+    ...raw, v: 2,
+    history: Array.isArray(raw.history) ? raw.history.map((h: Raw) => (h?.e === 'first_crush' ? { ...h, c: h.c === 'both' ? 'keep' : 'write' } : h)) : raw.history,
+  }),
 };
 
 const isObj = (v: unknown): v is Raw => !!v && typeof v === 'object' && !Array.isArray(v);

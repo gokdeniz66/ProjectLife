@@ -6,7 +6,7 @@ export const ui = {
     continueNote_one: '{{name}}, {{count}} year old', continueNote_other: '{{name}}, {{count}} years old', noLife: 'No life in progress',
   },
   new: {
-    title: 'What is your name?', body: 'That is all you get to choose about yourself. Your family, your talents and your city have already been decided.', placeholder: 'First and last name', begin: 'Be born',
+    title: 'What is your name?', body: 'You will be born a boy. Your family, your talents and your city have already been decided.', placeholder: 'First and last name', begin: 'Be born',
     error: 'Fill in a name with at least one letter.', full: 'All your lives are taken', fullBody: 'You are already living six lives at once. Finish one or delete one to begin again.',
     mode: 'How long do you want to play?', modeFull: 'Full life', modeFullNote: 'Year by year, with every choice. Take your time.', modeShort: 'Short life', modeShortNote: 'Only the big moments. Done in 5 to 10 minutes.',
   },
@@ -30,7 +30,7 @@ export const ui = {
     family: 'Family', school: 'School', friends: 'Friendship', bullying: 'Bullying', hobby: 'Hobby', party: 'Night out', romance: 'Love', work: 'Work', money: 'Money', business: 'Business', housing: 'Home',
     marriage: 'Marriage', parenting: 'Parenthood', health: 'Health', crime: 'Underworld', police: 'Police', prison: 'Prison', legal: 'Justice', travel: 'Travel', achievement: 'Milestone', fortune: 'Fate', ageing: 'Growing older',
   },
-  standing: {
+  standing: { life: 'In prison, for life',
     baby: 'Discovering the world', child: 'At primary school', pupil: 'At secondary school', dropout: 'Left school early', student: 'Studying: {{program}}', owner: 'Business owner', retired: 'Retired', none: 'Without a job',
     prison_one: 'In prison, {{count}} year to go', prison_other: 'In prison, {{count}} years to go', with: 'Together with {{name}}',
   },
@@ -56,13 +56,13 @@ export const ui = {
     companies: 'Businesses', profit: 'last year {{amount}}', quality: 'Quality', expand: 'Expand ({{amount}})', start: 'Start: {{type}}', startCost: 'Starting capital {{amount}}',
   },
   lifestyle: { frugal: 'Frugal', normal: 'Normal', luxury: 'Luxurious' },
-  crime: {
+  crime: { contracts: 'Contract killer', contractsNote: 'One contract a year. You risk fifteen years to life, and every name stays with you.', alias_one: 'They call you {{alias}}. {{count}} contract carried out. It weighs on your happiness, even in your sleep.', alias_other: 'They call you {{alias}}. {{count}} contracts carried out. It weighs on your happiness, even in your sleep.', contractNote: 'Pays {{amount}}, base chance {{pct}}%',
     child: 'There is nothing here for a child. Go and play outside.', rank: 'Your place in the underworld', rep: 'Criminal reputation', heat: 'Police attention', dirtyHeld: 'You are hiding {{amount}} in dirty money.', record_one: '{{count}} conviction on record.', record_other: '{{count}} convictions on record.',
-    launderNote: 'Costs part of the amount; legitimate businesses help', leads_one: 'You lead {{count}} person. Rival: {{rival}}.', leads_other: 'You lead {{count}} people. Rival: {{rival}}.', member_one: 'A gang of {{count}}. Rival: {{rival}}.', member_other: 'A gang of {{count}}. Rival: {{rival}}.',
+    launderNote: 'Costs part of the amount; legitimate businesses and a nightclub help', leads_one: 'You lead {{count}} person. Rival: {{rival}}.', leads_other: 'You lead {{count}} people. Rival: {{rival}}.', member_one: 'A gang of {{count}}. Rival: {{rival}}.', member_other: 'A gang of {{count}}. Rival: {{rival}}.',
     loyalty: 'Loyalty', territory: 'Territory', tension: 'Tension with the rival', gang: 'Gang', missions: 'Big jobs', missionsNote: 'Rare, expensive to prepare and dangerous. A lot can go wrong along the way.', missionNote: 'Stake {{stake}}, up to {{loot}}, base chance {{pct}}%',
-    rackets: 'Rackets', racketsNote: 'They bring in dirty money every year, and attention from the police.', running: 'Running', racketNote: 'Costs {{cost}}, brings in about {{income}} a year', petty: 'Small jobs', pettyNote: 'Quick money. Quick trouble too.', upTo: 'Up to {{amount}}',
+    rackets: 'Rackets', racketsNote: 'They bring in dirty money every year, and attention from the police.', running: 'Running', racketNote: 'Costs {{cost}}, brings in about {{income}} a year', petty: 'Small jobs', pettyNote: 'Quick money. Quick trouble too.', upTo: 'Up to {{amount}}', upToName: 'Up to {{amount}}, costs you your good name', front: 'makes laundering easier',
   },
-  prison: { title: 'Doing time', left_one: '{{count}} year to go. Good behaviour can shorten it.', left_other: '{{count}} years to go. Good behaviour can shorten it.', behaviour: 'Behaviour', respect: 'Respect' },
+  prison: { life: 'A life sentence. After twenty-five years a judge may look at it once more, if you behave.', title: 'Doing time', left_one: '{{count}} year to go. Good behaviour can shorten it.', left_other: '{{count}} years to go. Good behaviour can shorten it.', behaviour: 'Behaviour', respect: 'Respect', skip: 'Fast-forward to your release', skipNote: 'The years pass in one go. No more working, studying or calling home.' },
   block: {
     energy: 'No time left this year', age: 'Not at your age', cash: 'Not enough money', edu: 'Requires a higher diploma', field: 'Requires a different field of study', grades: 'Your grades are too low', int: 'Requires more intelligence', con: 'Requires more confidence', app: 'Requires a better appearance',
     health: 'Requires better health', rep: 'Requires a better reputation', record: 'Not possible with a criminal record', busy: 'You already have your hands full', prison: 'Not from prison', rank: 'You do not stand high enough yet', rel: 'Your bond does not allow it', done: 'Already done', dirty: 'No dirty money', none: 'Not possible now', bank: 'The bank refuses', event: 'First finish your story', job: 'You have no job', gang: 'You have no gang',
@@ -87,7 +87,7 @@ export const ui = {
     made: { name: 'One of us', desc: 'Become part of a gang.' }, heist: { name: 'The silent vault', desc: 'Pull off the bank job.' }, kingpin: { name: 'King of the night', desc: 'Become leader of the underworld.' }, inside: { name: 'Behind bars', desc: 'Go to prison.' }, redeemed: { name: 'Redeemed', desc: 'Stay out of crime for ten years.' },
     spotless: { name: 'Spotless', desc: 'Die after 60 without ever committing a crime.' }, short_story: { name: 'A short story', desc: 'Die before you turn 30.' }, rich_alone: { name: 'Gold and silence', desc: 'Die as a millionaire with nobody close to you.' }, poor_loved: { name: 'A full room', desc: 'Die poor, surrounded by five people who love you.' },
   },
-  report: {
+  report: { life: 'life in prison', hitLine_one: 'Contracts carried out: {{count}}.', hitLine_other: 'Contracts carried out: {{count}}.',
     causeOf: 'died of {{cause}}', opening_one: 'Born in {{town}}. Died of {{cause}}, aged {{count}}.', opening_other: 'Born in {{town}}. Died of {{cause}}, aged {{count}}.', legacy: 'What remains of you', score: 'Life score', inNumbers: 'A life in numbers',
     age: 'Age', wealth: 'Final wealth', peak: 'Greatest wealth', low: 'Lowest point', debt: 'Debt left behind', education: 'Education', career: 'Highest position', noCareer: 'Never had a job', businesses: 'Businesses founded', marriages: 'Marriages', marriagesDivorced: '{{m}}, {{d}} ended in divorce', children: 'Children', childrenGrand: '{{c}}, and {{g}} grandchildren',
     reputation: 'Reputation', happiness: 'Average happiness', decisions: 'Decisions made', crimes: 'Crimes', prison: 'Years in prison', turning: 'Turning points', proud: 'What you could be proud of', noProud: 'There were no great triumphs. There were quiet days, though, and those count too.', regret: 'What you would do differently', noRegret: 'Nothing. That is rare.',

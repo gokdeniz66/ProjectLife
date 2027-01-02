@@ -232,7 +232,7 @@ export function arrest(s: GameState, charge: string, years: [number, number], ev
   s.scheduled = s.scheduled.filter((e) => !e.id.startsWith('mission_') && !e.id.startsWith('sys_arrest') && !e.id.startsWith('sys_trial'));
   const yrs = s.age < 16 ? 0 : s.age < 18 ? Math.min(1, years[1]) : int(s, years[0], years[1]) + Math.min(3, s.crime.convictions.length);
   cine(s, 'arrest', undefined, { charge: `@charges.${charge}` });
-  queue(s, 'sys_arrest', 0, {}, { charge: `@charges.${charge}`, chargeId: charge, years: yrs, evidence, amt: nice(2500 + yrs * 3500) });
+  queue(s, 'sys_arrest', 0, {}, { charge: `@charges.${charge}`, chargeId: charge, years: yrs, evidence, amt: nice(2500 + Math.min(25, yrs) * 3500) });
 }
 
 export function convict(s: GameState, charge: string, years: number, fine: number) {
@@ -263,6 +263,13 @@ export function release(s: GameState) {
   queue(s, 'sys_release', 0);
   const p = partnerOf(s);
   if (s.flags.engaged && p && !s.scheduled.some((e) => e.id === 'sys_wedding')) queue(s, 'sys_wedding', 1, { p: p.id });
+}
+
+/** Opens the story of a big job. */
+export function startMission(s: GameState, id: string, prep = 0) {
+  s.crime.crimes += 1;
+  s.crime.missions += 1;
+  queue(s, missionById(id).start ?? 'mission_plan', 0, {}, { mission: `@missions.${id}`, mid: id, prep });
 }
 
 /** Chance of a mission succeeding: skill, crew and planning against the size of the job. */

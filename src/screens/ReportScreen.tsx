@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { audio } from '../audio/engine';
 import { buildReport } from '../engine/report';
+import { isLife } from '../content/assets';
 import type { HistoryEntry } from '../engine/types';
 import { fill, fullName, kin, money, moneyShort, pack, tell, term } from '../i18n/render';
 import { SceneCanvas } from '../scenes/SceneCanvas';
@@ -88,8 +89,8 @@ export function ReportScreen() {
         {(r.crimes > 0 || r.convictions.length > 0) && (
           <In>
             <h2 className="display text-3xl">{t('report.shadow')}</h2>
-            <p className="story mt-4 max-w-2xl text-xl text-ink/85">{t('report.crimeLine', { rank: t(`rank.${r.highestRank}`), crimes: r.crimes, missions: r.missions })}</p>
-            {r.convictions.length > 0 ? <ul className="num mt-5 border-b rule">{r.convictions.map((c, i) => <li key={i} className="grid grid-cols-[3.25rem_1fr] border-t rule py-3"><span className="text-(--accent)">{c.age}</span><span>{term(lang, `charges.${c.charge}`)}, {c.years ? t('report.sentence', { count: c.years }) : t('report.fine', { amount: money(lang, c.fine) })}</span></li>)}</ul> : <p className="mt-3 text-ash">{t('report.neverCaught')}</p>}
+            <p className="story mt-4 max-w-2xl text-xl text-ink/85">{t('report.crimeLine', { rank: t(`rank.${r.highestRank}`), crimes: r.crimes, missions: r.missions })}{r.hits > 0 && ` ${t('report.hitLine', { count: r.hits })}`}</p>
+            {r.convictions.length > 0 ? <ul className="num mt-5 border-b rule">{r.convictions.map((c, i) => <li key={i} className="grid grid-cols-[3.25rem_1fr] border-t rule py-3"><span className="text-(--accent)">{c.age}</span><span>{term(lang, `charges.${c.charge}`)}, {isLife(c.years) ? t('report.life') : c.years ? t('report.sentence', { count: c.years }) : t('report.fine', { amount: money(lang, c.fine) })}</span></li>)}</ul> : <p className="mt-3 text-ash">{t('report.neverCaught')}</p>}
           </In>
         )}
 

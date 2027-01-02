@@ -148,29 +148,49 @@ export function tree(g: G, rnd: Rnd, x: number, base: number, h: number, color: 
   branch(x, base, h * 0.3, -Math.PI / 2 + (rnd() - 0.5) * 0.12, h * 0.035, 4);
 }
 
+/** Scenes get their people as plain ages. Ages are whole numbers, so a half marks a woman. */
+export const her = (age: number) => Math.floor(age) + 0.5;
+
 /** Someone seen from behind, looking at what lies ahead. Shape and posture follow age. */
 export function figure(g: G, x: number, base: number, unit: number, age: number, rim: string, side = 1) {
-  const stature = age < 2 ? 0.34 : age < 18 ? 0.42 + (Math.min(age, 17) - 2) * 0.037 : age < 65 ? 1 : Math.max(0.86, 1 - (age - 65) * 0.005);
+  const woman = age % 1 !== 0;
+  const stature = (woman && age >= 14 ? 0.94 : 1) * (age < 2 ? 0.34 : age < 18 ? 0.42 + (Math.min(age, 17) - 2) * 0.037 : age < 65 ? 1 : Math.max(0.86, 1 - (age - 65) * 0.005));
   const H = unit * stature;
   const r = age < 4 ? H * 0.125 : age < 13 ? H * 0.098 : age < 18 ? H * 0.076 : H * 0.066;
   const stoop = age > 68 ? Math.min(0.12, (age - 68) * 0.006) * H * side : 0;
-  const shoulder = H * (age < 13 ? 0.125 : age < 18 ? 0.112 : 0.114);
+  const shoulder = H * (age < 13 ? 0.125 : age < 18 ? 0.112 : 0.114) * (woman && age >= 13 ? 0.86 : 1);
   const neck = base - H + r * 2.05;
-  const hem = base - H * (age < 13 ? 0.34 : age < 18 ? 0.45 : 0.37);
-  const hip = shoulder * (age < 18 ? 0.86 : 0.98);
+  const hem = base - H * (age < 13 ? 0.34 : age < 18 ? 0.45 : woman ? 0.3 : 0.37);
+  const hip = shoulder * (woman && age >= 5 ? 1.3 : age < 18 ? 0.86 : 0.98);
+  // A coat falls straight; a dress narrows at the waist and flares below it.
+  const waist = woman && age >= 5 ? 0.56 : 0.84;
   const body = new Path2D();
   body.ellipse(x + stoop * 1.25, base - H + r, r * 0.9, r * 1.06, 0, 0, 7);
   body.moveTo(x + stoop - r * 0.4, neck - r * 0.3);
   body.lineTo(x + stoop + r * 0.4, neck - r * 0.3);
   body.lineTo(x + stoop + r * 0.5, neck + r * 0.15);
   body.quadraticCurveTo(x + stoop + shoulder, neck + r * 0.25, x + stoop * 0.8 + shoulder * 1.05, neck + r * 1.3);
-  body.bezierCurveTo(x + shoulder * 1.2, neck + (hem - neck) * 0.4, x + hip * 0.84, neck + (hem - neck) * 0.55, x + hip * 1.05, hem);
+  body.bezierCurveTo(x + shoulder * 1.2, neck + (hem - neck) * 0.4, x + hip * waist, neck + (hem - neck) * 0.55, x + hip * 1.05, hem);
   body.lineTo(x - hip * 1.05, hem);
-  body.bezierCurveTo(x - hip * 0.84, neck + (hem - neck) * 0.55, x - shoulder * 1.2, neck + (hem - neck) * 0.4, x + stoop * 0.8 - shoulder * 1.05, neck + r * 1.3);
+  body.bezierCurveTo(x - hip * waist, neck + (hem - neck) * 0.55, x - shoulder * 1.2, neck + (hem - neck) * 0.4, x + stoop * 0.8 - shoulder * 1.05, neck + r * 1.3);
   body.quadraticCurveTo(x + stoop - shoulder, neck + r * 0.25, x + stoop - r * 0.5, neck + r * 0.15);
-  const lw = H * 0.05;
+  const hair = new Path2D();
+  if (woman && age >= 3) {
+    // Long hair, or a bun once it has gone grey.
+    const top = base - H + r;
+    const hx = x + stoop * 1.25;
+    if (age >= 62) hair.ellipse(hx - side * r * 0.15, top - r * 0.95, r * 0.46, r * 0.42, 0, 0, 7);
+    else {
+      hair.moveTo(hx - r * 0.98, top - r * 0.1);
+      hair.bezierCurveTo(hx - r * 1.25, top + r * 1.2, hx - r * 1.2, top + r * 2.1, hx - r * 0.85, top + r * 2.75);
+      hair.quadraticCurveTo(hx, top + r * 3.1, hx + r * 0.85, top + r * 2.75);
+      hair.bezierCurveTo(hx + r * 1.2, top + r * 2.1, hx + r * 1.25, top + r * 1.2, hx + r * 0.98, top - r * 0.1);
+      hair.closePath();
+    }
+  }
+  const lw = H * (woman ? 0.038 : 0.05);
   for (const s of [-1, 1]) {
-    const lx = x + s * hip * 0.5;
+    const lx = x + s * (woman ? shoulder * 0.42 : hip * 0.5);
     body.moveTo(lx - lw, hem - 2);
     body.lineTo(lx + lw, hem - 2);
     body.lineTo(lx + lw * 0.72, base - H * 0.02);
@@ -184,9 +204,11 @@ export function figure(g: G, x: number, base: number, unit: number, age: number,
   g.translate(side * Math.max(1, H * 0.008), -Math.max(0.6, H * 0.004));
   g.fillStyle = rgba(rim, 0.75);
   g.fill(body);
+  g.fill(hair);
   g.restore();
   g.fillStyle = '#050608';
   g.fill(body);
+  g.fill(hair);
   if (age >= 6 && age < 18) {
     g.fillStyle = '#0c0e13';
     g.beginPath();

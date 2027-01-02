@@ -3,7 +3,7 @@ import { audio } from '../audio/engine';
 import { act as runAction } from '../engine/actions';
 import { checkAchievements } from '../engine/achievements';
 import { choose as runChoice, pump } from '../engine/director';
-import { ageUp as runYear, canAge, createLife } from '../engine/life';
+import { ageUp as runYear, canAge, createLife, serveTime } from '../engine/life';
 import type { GameState, HistoryEntry, Mode } from '../engine/types';
 import { freeSlot, useApp } from './app';
 import { usePrefs } from './prefs';
@@ -21,6 +21,8 @@ interface GameStore {
   next: () => void;
   act: (id: string, arg?: string) => void;
   age: () => void;
+  /** Fast-forward to the prison gate. */
+  serve: () => void;
   cineDone: () => void;
   setLifestyle: (l: GameState['lifestyle']) => void;
   close: () => void;
@@ -52,6 +54,15 @@ export const useGame = create<GameStore>((set, get) => {
     if (draft.alive) useApp.getState().save({ slot, state: draft });
     else void useApp.getState().finish(slot, { id: draft.id, finishedAt: draft.updatedAt, state: draft });
     return result;
+  };
+
+  const turn = (step: (s: GameState) => boolean) => {
+    const { outcome, turning, game } = get();
+    if (outcome || turning || !game || game.cines.length) return;
+    if (!change(step)) return;
+    audio.play('year');
+    set({ turning: true });
+    setTimeout(() => set({ turning: false }), document.documentElement.dataset.motion === 'reduced' ? 350 : 1500);
   };
 
   return {
@@ -104,14 +115,8 @@ export const useGame = create<GameStore>((set, get) => {
       if (sound) setTimeout(() => audio.play(sound), 160);
       set({ outcome: r });
     },
-    age: () => {
-      const { outcome, turning, game } = get();
-      if (outcome || turning || !game || game.current || game.cines.length) return;
-      if (!change((s) => runYear(s))) return;
-      audio.play('year');
-      set({ turning: true });
-      setTimeout(() => set({ turning: false }), document.documentElement.dataset.motion === 'reduced' ? 350 : 1500);
-    },
+    age: () => turn(runYear),
+    serve: () => turn(serveTime),
     cineDone: () => {
       const g = get().game;
       if (!g) return;

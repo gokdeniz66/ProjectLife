@@ -3,7 +3,8 @@ import { eventById } from '../content/events';
 import { crimeRank } from '../engine/core';
 import { netWorth } from '../engine/money';
 import { childrenOf, partnerOf } from '../engine/people';
-import type { CineType, GameState } from '../engine/types';
+import type { Character, CineType, GameState } from '../engine/types';
+import { her } from '../scenes/kit';
 import type { SceneId } from '../scenes/paint';
 import type { Sfx } from '../audio/sfx';
 
@@ -23,19 +24,22 @@ export const ACCENT: Record<Mood, string> = {
   home: '#e9a15b', normal: '#e9a15b', romance: '#e39a93', crime: '#d86252', luxury: '#dcb967', collapse: '#86a8c9', death: '#d9c3a3', survival: '#8fc0b0',
 };
 
+/** How a scene draws this person. */
+export const drawn = (c: Character) => (c.gender === 'f' ? her(c.age) : c.age);
+
 export function sceneFor(s: GameState): { id: SceneId; ages: number[] } {
   const alone = [s.age];
   if (s.prison) return { id: 'prison', ages: alone };
   if (s.age < 4) return { id: 'nursery', ages: alone };
   const cat = s.current ? eventById(s.current.id)?.cat : undefined;
   const partner = partnerOf(s);
-  const kids = childrenOf(s).filter((c) => c.alive && c.age < 18 && c.age > 0).map((c) => c.age);
-  const together = [s.age, ...(partner && (s.flags.cohabit || cat === 'romance' || cat === 'marriage') ? [partner.age] : []), ...(cat === 'romance' ? [] : kids)];
+  const kids = childrenOf(s).filter((c) => c.alive && c.age < 18 && c.age > 0).map(drawn);
+  const together = [s.age, ...(partner && (s.flags.cohabit || cat === 'romance' || cat === 'marriage') ? [drawn(partner)] : []), ...(cat === 'romance' ? [] : kids)];
   if (s.age < 12) return { id: cat === 'school' ? 'school' : 'suburb', ages: alone };
   if (cat === 'crime' || cat === 'police') return { id: 'underworld', ages: alone };
   if (cat === 'health' || cat === 'ageing' && s.stats.health < 35) return { id: 'hospital', ages: alone };
   if (s.age < 18) return { id: cat === 'family' ? 'suburb' : cat === 'party' || cat === 'romance' ? 'city' : 'school', ages: alone };
-  if (cat === 'marriage') return { id: 'altar', ages: [s.age, partner?.age ?? s.age] };
+  if (cat === 'marriage') return { id: 'altar', ages: [s.age, partner ? drawn(partner) : her(s.age)] };
   if (cat === 'travel') return { id: 'horizon', ages: together.slice(0, 2) };
   if (s.education.current && !['family', 'parenting', 'housing'].includes(cat ?? '')) return { id: 'campus', ages: alone };
   if (s.fame > 45 && (cat === 'work' || cat === 'achievement')) return { id: 'stage', ages: alone };

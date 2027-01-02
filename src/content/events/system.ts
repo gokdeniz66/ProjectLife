@@ -5,7 +5,7 @@ import { bankrupt, netWorth } from '../../engine/money';
 import { byKind, changeRel, childrenOf, has, parentsOf, partnerOf } from '../../engine/people';
 import { clamp, nice, pick, range } from '../../engine/rng';
 import { inherit, jobVar } from '../../engine/core';
-import { missionById } from '../assets';
+import { isLife, missionById, type MissionDef } from '../assets';
 import type { EventDef, GameState, Vars } from '../../engine/types';
 
 const ANY: [number, number] = [0, 130];
@@ -14,12 +14,14 @@ const sys = (id: string, cat: EventDef['cat'], rest: Omit<EventDef, 'id' | 'cat'
 
 const toTrial = (s: GameState, v: Vars, ev: number, cut = 0) => {
   const years = Math.max(0, n(v, 'years') - cut);
-  queue(s, years > 0 ? 'sys_trial' : 'sys_court', 0, {}, { ...v, years, short: Math.max(1, Math.round(years * 0.6)), evidence: clamp(n(v, 'evidence') + ev, 5, 95) });
+  queue(s, years > 0 ? 'sys_trial' : 'sys_court', 0, {}, { ...v, years, short: isLife(years) ? 25 : Math.max(1, Math.round(years * 0.6)), evidence: clamp(n(v, 'evidence') + ev, 5, 95) });
 };
 const mission = (s: GameState, v: Vars, prep: number, next: string) => queue(s, next, 0, {}, { ...v, prep: n(v, 'prep') + prep });
 /** A job that goes as planned right away when time is short, and never quite does otherwise. */
 const twist = (s: GameState) => (s.mode === 'short' ? 'mission_go' : pick(s, TWISTS));
 const TWISTS = ['mission_guard', 'mission_nerves', 'mission_change', 'mission_witness'];
+const loot = (s: GameState, m: MissionDef) => nice(Math.min(m.max, range(s, m.min, m.max) * (1 + (s.crime.gang?.territory ?? 0) / 260)));
+const caughtRacing = (s: GameState, _c: unknown, v: Vars) => { const m = missionById(String(v.mid)); arrest(s, m.charge, m.years, 70); };
 const study = (id: string, min: number) => ({
   id, need: { ok: (s: GameState) => s.education.grades >= min, why: 'int' as const },
   fx: { hap: 5, con: 3, major: true, flag: 'left_home', do: (s: GameState) => enrol(s, id) },
@@ -213,7 +215,7 @@ export const system: EventDef[] = [
   sys('mission_go', 'crime', { where: 'free', vars: (s) => { void s; return {}; }, choices: [
     { id: 'go', p: (s, _c, v) => missionOdds(s, String(v.mid), n(v, 'prep')), fx: { con: 6, hap: 7, major: true, do: (s, _c, v) => {
       const m = missionById(String(v.mid));
-      const amt = nice(range(s, m.min, m.max) * (1 + (s.crime.gang?.territory ?? 0) / 260));
+      const amt = loot(s, m);
       s.crime.dirty += amt; s.crime.rep = clamp(s.crime.rep + m.rep); s.crime.heat = clamp(s.crime.heat + m.heat);
       if (m.id === 'bank') s.flags.won_bank = s.age;
       queue(s, 'mission_split', 0, {}, { mission: v.mission!, mid: m.id, amt }); } },
@@ -223,12 +225,31 @@ export const system: EventDef[] = [
         queue(s, 'mission_escape', 0, {}, { ...v }); } } },
     { id: 'off', fx: { hap: 2, con: -3, loyal: -8 } } ] }),
   sys('mission_escape', 'crime', { where: 'free', choices: [
-    { id: 'run', p: ['hp', 0.5], fx: { hp: -6, con: 3, cine: 'survival', flag: 'survived', major: true }, lose: { hp: -14, major: true, do: (s, _c, v) => { const m = missionById(String(v.mid)); arrest(s, 'robbery', m.years, 75); } } },
-    { id: 'others', fx: { hp: -18, loyal: 30, crim: 6, major: true, do: (s, _c, v) => { if (s.stats.health < 14) { die(s, 'violence'); return; } const m = missionById(String(v.mid)); arrest(s, 'robbery', m.years, 82); } } },
-    { id: 'surrender', fx: { hap: -5, rep: 1, major: true, do: (s, _c, v) => { const m = missionById(String(v.mid)); arrest(s, 'robbery', [m.years[0], Math.max(m.years[0], m.years[1] - 2)], 78); } } } ] }),
+    { id: 'run', p: ['hp', 0.5], fx: { hp: -6, con: 3, cine: 'survival', flag: 'survived', major: true }, lose: { hp: -14, major: true, do: (s, _c, v) => { const m = missionById(String(v.mid)); arrest(s, m.charge, m.years, 75); } } },
+    { id: 'others', fx: { hp: -18, loyal: 30, crim: 6, major: true, do: (s, _c, v) => { if (s.stats.health < 14) { die(s, 'violence'); return; } const m = missionById(String(v.mid)); arrest(s, m.charge, m.years, 82); } } },
+    { id: 'surrender', fx: { hap: -5, rep: 1, major: true, do: (s, _c, v) => { const m = missionById(String(v.mid)); arrest(s, m.charge, [m.years[0], Math.max(m.years[0], m.years[1] - 2)], 78); } } } ] }),
   sys('mission_split', 'crime', { where: 'free', cast: { c: 'contact?' }, choices: [
     { id: 'equal', fx: { amtDirty: -0.45, loyal: 18, rel: { c: 16 }, rep: 1 } },
     { id: 'greedy', p: ['street', 0.45], fx: { amtDirty: -0.15, loyal: -12, rel: { c: -14 } }, lose: { amtDirty: -0.3, loyal: -24, rel: { c: -45 }, kind: { c: 'rival' }, heat: 14 } },
     { id: 'anon', fx: { amtDirty: -0.7, hap: 9, rep: 5, loyal: 4, rel: { c: -4 }, flag: 'robin' } } ] }),
+
+  /* the street race: no table, no crew, just a car and a stake */
+  sys('mission_race', 'crime', { where: 'free', choices: [
+    { id: 'car', fx: { do: (s, _c, v) => mission(s, v, 10, 'mission_race_go') } },
+    { id: 'route', fx: { hp: -1, int: 1, do: (s, _c, v) => mission(s, v, 8, 'mission_race_go') } },
+    { id: 'bluff', p: ['con', 0.5], fx: { con: 3, do: (s, _c, v) => mission(s, v, 15, 'mission_race_go') }, lose: { con: -2, do: (s, _c, v) => mission(s, v, -6, 'mission_race_go') } },
+    { id: 'off', fx: { hap: 1, con: -2 } } ] }),
+  sys('mission_race_go', 'crime', { where: 'free', choices: [
+    { id: 'go', p: (s, _c, v) => missionOdds(s, String(v.mid), n(v, 'prep')), fx: { con: 6, hap: 9, major: true, do: (s, _c, v) => {
+      const m = missionById(String(v.mid));
+      s.crime.dirty += loot(s, m); s.crime.rep = clamp(s.crime.rep + m.rep); s.crime.heat = clamp(s.crime.heat + m.heat); } },
+      lose: { hap: -8, major: true, do: (s, _c, v) => {
+        s.crime.heat = clamp(s.crime.heat + missionById(String(v.mid)).heat * 0.6);
+        queue(s, 'mission_race_stop', 0, {}, { ...v }); } } },
+    { id: 'off', fx: { hap: 2, con: -3 } } ] }),
+  sys('mission_race_stop', 'crime', { where: 'free', choices: [
+    { id: 'gas', p: ['street', 0.45], fx: { con: 4, crim: 3, heat: 8, major: true }, lose: { hp: -18, major: true, do: caughtRacing } },
+    { id: 'walk', p: 0.5, fx: { hap: -3, con: 2 }, lose: { hap: -5, major: true, do: caughtRacing } },
+    { id: 'park', fx: { hap: -3, rep: 1, major: true, do: (s, _c, v) => arrest(s, missionById(String(v.mid)).charge, [0, 0], 70) } } ] }),
 ];
 void release;

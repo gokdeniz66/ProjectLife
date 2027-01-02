@@ -30,6 +30,8 @@ export interface Report {
   convictions: GameState['crime']['convictions'];
   crimes: number;
   missions: number;
+  /** Contracts carried out. */
+  hits: number;
   prisonYears: number;
   highestRank: number;
   marriages: number;
@@ -92,7 +94,7 @@ export function buildReport(s: GameState, now: number): Report {
   const score = Math.round(
     Math.min(30, s.age * 0.3) + avgHappy * 0.3 + Math.min(14, loved * 2) + s.stats.reputation * 0.1
     + Math.max(0, Math.min(10, Math.log10(Math.max(1, n)) * 1.5)) + Math.min(8, s.achievements.length * 0.4)
-    - Math.min(18, s.prisonYears * 0.6),
+    - Math.min(18, s.prisonYears * 0.6) - Math.min(20, (s.flags.hits ?? 0) * 4),
   );
   const major = s.history.filter((h) => !h.q && h.k === 'event' && h.m && !h.e.startsWith('sys_last'));
   const turning = spread([...major].sort((a, b) => Math.abs(b.i) - Math.abs(a.i)), 6);
@@ -120,6 +122,7 @@ export function buildReport(s: GameState, now: number): Report {
     convictions: s.crime.convictions,
     crimes: s.crime.crimes,
     missions: s.crime.missions,
+    hits: s.flags.hits ?? 0,
     prisonYears: s.prisonYears,
     highestRank: s.flags.top_rank ?? crimeRank(s),
     marriages: s.flags.married ?? 0,

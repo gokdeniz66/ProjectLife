@@ -34,3 +34,10 @@ it('remembers the mode in a save and treats older saves as full lives', () => {
   expect(migrate(JSON.parse(JSON.stringify(createLife('Mila', 1, 1, 'short'))))?.mode).toBe('short');
   expect(buildReport(migrate(JSON.parse(JSON.stringify(createLife('Mila', 1, 1))))!, 1).mode).toBe('full');
 });
+
+it('gives a short life only women as partners', () => {
+  for (const style of STYLES) for (let seed = 1; seed <= 25; seed++) {
+    const s = live(seed, style, undefined, undefined, 'short');
+    expect(Object.values(s.chars).filter((c) => ['partner', 'spouse', 'ex'].includes(c.kind) && c.gender !== 'f')).toEqual([]);
+  }
+}, 60000);

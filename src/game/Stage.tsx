@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { eventById } from '../content/events';
 import { visibleChoices } from '../engine/director';
-import { canAge } from '../engine/life';
+import { canAge, canServe } from '../engine/life';
 import type { GameState, HistoryEntry } from '../engine/types';
 import { fill, money, pack, tell } from '../i18n/render';
 import { SceneCanvas } from '../scenes/SceneCanvas';
@@ -28,18 +28,32 @@ function Odds({ p }: { p: number }) {
   );
 }
 
-/** What a short life skipped on the way here, in a line or two. */
+/** What was skipped on the way here, in a line or two: by a short life, or by sitting out a sentence in one go. */
 function Meanwhile({ game }: { game: GameState }) {
   const { t } = useTranslation();
   const lang = useLang();
   const from = game.leapFrom;
-  if (game.mode !== 'short' || from === undefined || game.resolved > 0) return null;
+  if (from === undefined || game.resolved > 0) return null;
   const news = game.milestones.filter((m) => m.age > from && m.key !== 'loss').slice(-3)
     .flatMap((m) => { const k = pack(lang).milestones[m.key]; return k ? [fill(lang, k, game, m.cast, m.vars, m.age)] : []; });
   return (
     <p className="num mb-4 border-l-2 border-(--accent) pl-3 text-sm leading-relaxed text-ash short:mb-2" data-meanwhile>
       <span className="text-ink/85">{t('game.later', { count: game.age - from })}</span>{news.map((x, i) => <span key={i}> · {x}</span>)}
     </p>
+  );
+}
+
+/** Straight on to the day the gate opens, whenever prison life is all that is going on. */
+export function Serve({ game, className = '' }: { game: GameState; className?: string }) {
+  const { t } = useTranslation();
+  const serve = useGame((s) => s.serve);
+  const outcome = useGame((s) => s.outcome);
+  if (!game.prison) return null;
+  return (
+    <div className={`mt-6 short:mt-3 ${className}`}>
+      <button className="btn min-h-12" disabled={!!outcome || !canServe(game)} onClick={serve} data-serve><Icon name="forward" size={18} />{t('prison.skip')}</button>
+      <p className="mt-2 max-w-[52ch] text-sm text-ash">{t('prison.skipNote')}</p>
+    </div>
   );
 }
 
@@ -81,6 +95,7 @@ function EventCard({ game }: { game: GameState }) {
           </button>
         ))}
       </div>
+      {canServe(game) && <Serve game={game} />}
     </>
   );
 }
@@ -124,6 +139,7 @@ function YearDone({ game, onPanel }: { game: GameState; onPanel: () => void }) {
         <button className="btn btn-main breathe min-h-14 px-8 text-lg" onClick={age} disabled={!canAge(game)} data-age>{t(short ? 'game.leap' : 'game.ageUp')}</button>
         {game.energy > 0 && <button className="btn min-h-14 wide:hidden" onClick={onPanel}>{t('game.useTime')}</button>}
       </div>
+      <Serve game={game} />
       {last.length > 0 && (
         <ul className="mt-8 max-w-[62ch] text-[0.9375rem] text-ash short:hidden">
           {last.map((h, i) => { const r = tell(lang, game, h); return <li key={i} className="border-t rule py-2.5"><span className="text-ink/85">{r.title}</span> {r.choice}</li>; })}
@@ -142,8 +158,8 @@ function Turning({ game }: { game: GameState }) {
       <div className="text-center" role="status">
         <motion.p className="display num text-[clamp(7rem,30vw,16rem)] leading-none" initial={{ opacity: 0, y: 46, filter: 'blur(12px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={{ duration: 0.85, ease: [0.22, 0.7, 0.2, 1] }}>{game.age}</motion.p>
         <p className="label mt-2 text-base">{game.birthYear + game.age}</p>
-        {game.mode === 'short' && game.leapFrom !== undefined && <p className="mt-3 text-sm text-ash">{t('game.later', { count: game.age - game.leapFrom })}</p>}
-        {game.age >= 18 && game.mode !== 'short' && <p className="num mt-3 text-sm text-ash">{t('game.yearNet')} <span className={y.net >= 0 ? 'text-sage' : 'text-[#ea8377]'}>{money(lang, y.net)}</span></p>}
+        {game.leapFrom !== undefined && <p className="mt-3 text-sm text-ash">{t('game.later', { count: game.age - game.leapFrom })}</p>}
+        {game.age >= 18 && game.leapFrom === undefined && <p className="num mt-3 text-sm text-ash">{t('game.yearNet')} <span className={y.net >= 0 ? 'text-sage' : 'text-[#ea8377]'}>{money(lang, y.net)}</span></p>}
       </div>
     </motion.div>
   );

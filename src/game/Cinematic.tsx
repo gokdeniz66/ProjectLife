@@ -8,7 +8,7 @@ import { fill, pack } from '../i18n/render';
 import { SceneCanvas } from '../scenes/SceneCanvas';
 import { useGame } from '../state/game';
 import { useLang, usePrefs, useReduced } from '../state/prefs';
-import { CINE } from './look';
+import { CINE, drawn } from './look';
 
 /** A full-screen film moment. Tap, Enter or Space moves on once the text has appeared. */
 export function Cinematic({ game }: { game: GameState }) {
@@ -24,7 +24,8 @@ export function Cinematic({ game }: { game: GameState }) {
   const death = c.type === 'death';
   const [title, line] = pack(lang).cines[c.type];
   const partner = partnerOf(game);
-  const ages = look.who === 'pair' ? [game.age, c.cast?.p ? game.chars[c.cast.p]?.age ?? game.age : partner?.age ?? game.age].slice(0, c.cast?.p || partner ? 2 : 1) : [game.age];
+  const mate = (c.cast?.p && game.chars[c.cast.p]) || partner;
+  const ages = look.who === 'pair' ? [game.age, mate ? drawn(mate) : game.age].slice(0, mate ? 2 : 1) : [game.age];
 
   useEffect(() => {
     if (death) {

@@ -179,9 +179,9 @@ export const childhood: EventDef[] = [
     { id: 'parents', fx: { rel: { o: 9 }, int: 2 } },
     { id: 'reply', p: 0.5, fx: { hap: -4, int: 2 }, lose: { hap: -9, con: -6, rel: { o: 3 } } } ] },
   { id: 'first_crush', cat: 'romance', age: [11, 14], w: 9, choices: [
-    { id: 'boy', fx: { hap: 5, do: (s) => { s.orientation = 'm'; } } },
-    { id: 'girl', fx: { hap: 5, do: (s) => { s.orientation = 'f'; } } },
-    { id: 'both', fx: { hap: 5, con: 1, do: (s) => { s.orientation = 'any'; } } } ] },
+    { id: 'write', fx: { hap: 5 } },
+    { id: 'talk', p: ['con', 0.5], fx: { hap: 8, con: 4 }, lose: { hap: -2, con: -2 } },
+    { id: 'keep', fx: { hap: 3, int: 1 } } ] },
   { id: 'camp', cat: 'travel', age: [8, 13], cast: { n: 'new:friend:peer' }, choices: [
     { id: 'story', fx: { con: 6, rel: { n: 8 }, hap: 5 } },
     { id: 'raid', p: 0.6, fx: { rel: { n: 14 }, hap: 7 }, lose: { rel: { n: 10 }, hap: -2, rep: -2 } },

@@ -173,10 +173,10 @@ export const childhood: EventTexts = {
     block: ['Block him.', 'You stare at the empty screen. You do not know who it was, and you know that is precisely the point.'],
     parents: ['Show them at home.', 'Your {{o_rel}} goes very calm and phones someone. "I\'m glad you showed me," {{o_he}} says, three times.'],
     reply: ['Give only your street name.', 'It feels wrong the moment you press enter. You delete everything and sleep badly.', 'Two days later there is a car in the street that does not belong there. You run inside. The police take the computer.'] } },
-  first_crush: { t: 'Butterflies', d: 'It happens in the lunch queue. Someone laughs at something, just like that, and your stomach does something new. You think about it all afternoon.', c: {
-    boy: ['It was a boy.', 'You write his name on the last page of your diary, then tear it out to be on the safe side.'],
-    girl: ['It was a girl.', 'You write her name on the last page of your diary, then tear it out to be on the safe side.'],
-    both: ['There were two of them, actually.', 'A boy and a girl, within one week. Your heart seems to have no preference, and that is an answer too.'] } },
+  first_crush: { t: 'Butterflies', d: 'It happens in the lunch queue. A girl laughs at something, just like that, and your stomach does something new. You think about it all afternoon.', c: {
+    write: ['Write down her name.', 'You write her name on the last page of your diary, then tear it out to be on the safe side.'],
+    talk: ['Say something to her.', '"Is that the soup?" you ask. It is the soup. She laughs again, and this time because of you.', '"Hi," you say, to your own tray. She has already moved on.'],
+    keep: ['Keep it to yourself.', 'Nobody knows. All week you walk past her locker just a little more slowly.'] } },
   camp: { t: 'Summer camp', d: 'The torch goes round in tent four. {{n}} has a plan to collapse the leaders\' tent.', c: {
     story: ['Tell a ghost story instead.', 'You make it up on the spot. By midnight nine children are sleeping in one tent.'],
     raid: ['Join in.', 'Two pegs, one tug, a lot of shouting. You lie in your sleeping bags shaking with laughter.', 'The leaders were ready with a bucket of water. {{n}} and you peel forty kilos of potatoes together.'],

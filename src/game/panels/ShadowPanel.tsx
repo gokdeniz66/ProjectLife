@@ -1,11 +1,13 @@
 import { useTranslation } from 'react-i18next';
-import { MISSIONS, PETTY, RACKETS, missionById } from '../../content/assets';
+import { HITS, isLife, MISSIONS, PETTY, RACKETS, missionById } from '../../content/assets';
 import { crimeRank, missionOdds } from '../../engine/core';
+import { aliasOf, hitOdds, hitPay, hitsOf } from '../../engine/hitman';
 import type { GameState } from '../../engine/types';
 import { money, pack, term } from '../../i18n/render';
 import { useLang } from '../../state/prefs';
 import { Meter } from '../../ui/kit';
 import { ActionRow, Section } from '../ActionRow';
+import { Serve } from '../Stage';
 
 export function ShadowPanel({ game: s }: { game: GameState }) {
   const { t } = useTranslation();
@@ -16,9 +18,10 @@ export function ShadowPanel({ game: s }: { game: GameState }) {
   if (s.prison) {
     return (
       <>
-        <Section title={t('prison.title')} note={t('prison.left', { count: Math.max(1, Math.ceil(s.prison.yearsLeft)) })}>
+        <Section title={t('prison.title')} note={isLife(s.prison.sentence) ? t('prison.life') : t('prison.left', { count: Math.max(1, Math.ceil(s.prison.yearsLeft)) })}>
           <div className="my-3 space-y-3"><Meter label={t('prison.behaviour')} value={s.prison.behaviour} /><Meter label={t('prison.respect')} value={s.prison.respect} /></div>
           {['p_study', 'p_work', 'p_call', 'p_appeal'].map((id) => <ActionRow key={id} game={s} id={id} {...(id === 'p_appeal' ? { note: money(lang, 4000) } : {})} />)}
+          <Serve game={s} className="wide:hidden" />
         </Section>
       </>
     );
@@ -52,6 +55,14 @@ export function ShadowPanel({ game: s }: { game: GameState }) {
         </Section>
       )}
 
+      {s.age >= 21 && (c.rep >= 20 || hitsOf(s) > 0) && !c.left && (
+        <Section title={t('crime.contracts')} note={hitsOf(s) ? t('crime.alias', { count: hitsOf(s), alias: term(lang, `alias.${aliasOf(s)}`) }) : t('crime.contractsNote')}>
+          {HITS.map((h) => (
+            <ActionRow key={h.id} game={s} id="contract" arg={h.id} label={term(lang, `targets.${h.id}`)}
+              note={t('crime.contractNote', { amount: money(lang, hitPay(s, h.id)), pct: Math.round(hitOdds(s, h.id, 0) * 100) })} />
+          ))}
+        </Section>
+      )}
       {s.age >= 18 && (
         <Section title={t('crime.missions')} note={t('crime.missionsNote')}>
           {MISSIONS.map((m) => (
@@ -64,11 +75,11 @@ export function ShadowPanel({ game: s }: { game: GameState }) {
         <Section title={t('crime.rackets')} note={t('crime.racketsNote')}>
           {RACKETS.map((r) => c.rackets.includes(r.id)
             ? <ActionRow key={r.id} game={s} id="closeracket" arg={r.id} label={`${term(lang, `rackets.${r.id}`)}: ${pack(lang).actions.closeracket![0]}`} note={t('crime.running')} />
-            : <ActionRow key={r.id} game={s} id="racket" arg={r.id} label={term(lang, `rackets.${r.id}`)} note={t('crime.racketNote', { cost: money(lang, r.cost), income: money(lang, r.income) })} />)}
+            : <ActionRow key={r.id} game={s} id="racket" arg={r.id} label={term(lang, `rackets.${r.id}`)} note={`${t('crime.racketNote', { cost: money(lang, r.cost), income: money(lang, r.income) })}${r.front ? `, ${t('crime.front')}` : ''}`} />)}
         </Section>
       )}
       <Section title={t('crime.petty')} note={t('crime.pettyNote')}>
-        {PETTY.map((p) => <ActionRow key={p.id} game={s} id={`petty_${p.id}`} note={t('crime.upTo', { amount: money(lang, p.max) })} />)}
+        {PETTY.map((p) => <ActionRow key={p.id} game={s} id={`petty_${p.id}`} note={t(p.good ? 'crime.upToName' : 'crime.upTo', { amount: money(lang, p.max) })} />)}
       </Section>
     </>
   );

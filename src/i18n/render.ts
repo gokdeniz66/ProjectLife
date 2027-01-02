@@ -1,3 +1,4 @@
+import { isLife } from '../content/assets';
 import type { Archetype } from '../engine/report';
 import type { Cast, Character, CharKind, CineType, GameState, HistoryEntry, Vars } from '../engine/types';
 import type { ActionTexts, EventTexts } from './types';
@@ -19,6 +20,8 @@ export interface StoryPack {
   /** [name, epitaph] for the final report */
   archetypes: Record<Archetype, [string, string]>;
   years: [one: string, many: string];
+  /** What a life sentence is called. */
+  life: string;
 }
 export interface Pronouns { he: string; him: string; his: string; himself: string }
 
@@ -48,6 +51,7 @@ export const moneyShort = (lang: Lang, n: number) => (Math.abs(n) < 100000 ? mon
 export const num = (lang: Lang, n: number) => nf(lang, 'num').format(n);
 export const date = (lang: Lang, t: number) => new Intl.DateTimeFormat(LOCALE[lang], { day: 'numeric', month: 'long', year: 'numeric' }).format(t);
 export const years = (lang: Lang, n: number) => {
+  if (isLife(n)) return pack(lang).life;
   const v = Math.max(1, Math.round(n));
   return `${num(lang, v)} ${pack(lang).years[v === 1 ? 0 : 1]}`;
 };

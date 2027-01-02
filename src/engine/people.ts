@@ -49,7 +49,8 @@ export function addChar(s: GameState, kind: CharKind, o: NewChar = {}): Characte
   return c;
 }
 
-export const loveGender = (s: GameState): Gender => (s.orientation === 'any' ? (chance(s, 0.5) ? 'm' : 'f') : s.orientation);
+/** The player is a man who falls for women, so every love in the game is one. */
+export const LOVE: Gender = 'f';
 
 const inTouch = (c: Character) => c.alive && !c.estranged && !c.away;
 
@@ -70,7 +71,7 @@ export function query(s: GameState, q: string): Character[] {
     case 'partner': return k('partner', 'spouse').filter((c) => !c.away);
     case 'lover': return k('partner').filter((c) => !c.away);
     case 'spouse': return k('spouse').filter((c) => !c.away);
-    case 'ex': return k('ex');
+    case 'ex': return k('ex').filter((c) => c.gender === LOVE);
     case 'child': return k('child');
     case 'baby': return k('child').filter((c) => c.age <= 3);
     case 'kid': return k('child').filter((c) => c.age >= 4 && c.age <= 12);
@@ -87,7 +88,7 @@ export function query(s: GameState, q: string): Character[] {
     case 'exinmate': return k('inmate', 'contact').filter((c) => c.origin === 'inmate');
     case 'mentor': return k('mentor');
     case 'closest': return L.filter((c) => c.rel >= 35 && c.kind !== 'acquaintance' && c.kind !== 'rival').sort((a, b) => b.rel - a.rel).slice(0, 1);
-    case 'flame': return L.filter((c) => c.kind === 'acquaintance' && c.origin === 'acquaintance' && c.memories.length > 0 && Math.abs(c.age - s.age) < 12);
+    case 'flame': return L.filter((c) => c.gender === LOVE && c.kind === 'acquaintance' && c.origin === 'acquaintance' && c.memories.length > 0 && Math.abs(c.age - s.age) < 12);
     default: return [];
   }
 }
@@ -97,12 +98,13 @@ function createFor(s: GameState, spec: string): Character {
   const kind = (kindRaw === 'bestfriend' ? 'friend' : kindRaw) as CharKind;
   const o: NewChar = {};
   if (mod === 'love') {
-    o.gender = loveGender(s);
+    o.gender = LOVE;
     o.age = Math.max(s.age < 18 ? s.age : 18, s.age + int(s, -4, 4));
     o.rel = 50;
   } else if (mod === 'young') o.age = Math.max(6, s.age - int(s, 18, 35));
   else if (mod === 'sixteen') o.age = 16;
   else if (mod === 'peer') o.age = s.age;
+  else if (mod === 'grown') o.age = int(s, 19, 27);
   else if (mod === 'old') o.age = int(s, 64, 80);
   else if (kind === 'boss' || kind === 'mentor') o.age = Math.min(66, Math.max(28, s.age + int(s, 5, 20)));
   else if (kind === 'contact' || kind === 'rival' || kind === 'inmate' || kind === 'colleague' || kind === 'bizpartner')

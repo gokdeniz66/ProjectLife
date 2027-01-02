@@ -1,4 +1,4 @@
-import { addRacket, becomeBoss, crimeRank, enrol, hire, joinGang, queue, startRelationship, streetSense } from '../../engine/core';
+import { addRacket, becomeBoss, crimeRank, enrol, hire, joinGang, queue, startMission, startRelationship, streetSense } from '../../engine/core';
 import { addCash, ownHome } from '../../engine/money';
 import { BIZ_NAMES } from '../../engine/names';
 import { childrenOf, partnerOf } from '../../engine/people';
@@ -19,8 +19,10 @@ function bestJob(s: GameState) {
     && !(c.cleanRecord && s.crime.convictions.length) && s.stats.intelligence >= (c.minInt ?? 0) && s.stats.health >= (c.minHealth ?? 0));
   return open.sort((a, b) => b.pay[1]! - a.pay[1]!)[0]!;
 }
-const nextRacket = (s: GameState) => RACKETS.filter((r) => r.rank <= crimeRank(s) && !s.crime.rackets.includes(r.id)).at(-1);
-const nextMission = (s: GameState) => MISSIONS.filter((m) => m.rank <= crimeRank(s)).at(-1);
+/** One of the biggest few within reach. It goes by age, so one moment always speaks of the same one. */
+const among = <T,>(s: GameState, list: T[]): T | undefined => { const top = list.slice(-3); return top[s.age % top.length]; };
+const nextRacket = (s: GameState) => among(s, RACKETS.filter((r) => r.rank <= crimeRank(s) && !s.crime.rackets.includes(r.id)));
+const nextMission = (s: GameState) => among(s, MISSIONS.filter((m) => m.rank <= crimeRank(s)));
 const homeFor = (s: GameState) => propertyById(s.cash > 420000 ? 'terraced' : s.cash > 90000 ? 'apartment' : 'studio');
 
 export const crossroads: EventDef[] = [
@@ -35,7 +37,7 @@ export const crossroads: EventDef[] = [
       { id: 'school', if: (s) => s.education.level < 4 && s.age < 45, fx: { int: 4, con: 3, major: true, do: (s) => enrol(s, s.education.level < 2 ? 'evening' : s.education.grades >= 50 ? 'ba_business' : 'voc_it') } },
       { id: 'none', fx: { hap: 8, con: -2 } } ] }),
   road('x_crew', 'crime', [18, 66], { cd: 5, if: (s) => !!s.crime.gang && !s.prison, vars: (s) => ({ gang: s.crime.gang!.name, racket: `@rackets.${nextRacket(s)?.id ?? 'fencing'}` }), choices: [
-    { id: 'job', if: (s) => !!nextMission(s), fx: { crim: 3, do: (s) => { const m = nextMission(s)!; s.crime.crimes += 1; s.crime.missions += 1; queue(s, 'mission_plan', 0, {}, { mission: `@missions.${m.id}`, mid: m.id, prep: 4 }); } } },
+    { id: 'job', if: (s) => !!nextMission(s), fx: { crim: 3, do: (s) => startMission(s, nextMission(s)!.id, 4) } },
     { id: 'trade', if: (s) => !!nextRacket(s), fx: { crim: 9, con: 3, major: true, do: (s) => { s.crime.crimes += 1; addRacket(s, nextRacket(s)!.id); } } },
     { id: 'chair', if: (s) => !s.crime.gang!.leader && s.crime.rep >= 30, p: (s) => 0.3 + (streetSense(s) - 40) / 110, fx: { crim: 14, con: 8, hap: 6, heat: 8, major: true, do: becomeBoss }, lose: { hp: -24, crim: -4, hap: -8, major: true } },
     { id: 'out', fx: { do: (s) => queue(s, 'sys_leave_gang', 0, {}, { gang: s.crime.gang!.name }) } } ] }),

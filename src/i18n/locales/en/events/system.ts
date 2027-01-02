@@ -67,7 +67,7 @@ export const system: EventTexts = {
     bankrupt: ['File for bankruptcy.', 'Someone walks through your home with stickers. Afterwards you have nothing, including no debt.'] } },
   sys_new_love: { t: 'One more drink?', d: 'The waiter is putting chairs on tables. {{n}} and you are the last ones left. It is raining outside and neither of you reaches for a coat.', c: {
     again: ['"What are you doing tomorrow?"', '{{n}} laughs. "Seeing you, apparently." And just like that, you are with someone.', '{{n}} glances at {{n_his}} phone. "It was nice." Past tense.'],
-    friends: ['Say you are looking for a friend.', '{{n}} breathes out in relief. "Me too, actually."'],
+    friends: ['Say you are mostly looking for friendship.', '{{n}} breathes out in relief. "Me too, actually."'],
     no: ['Ask for the bill.', 'You shake hands. Hands.'] } },
   sys_wedding: { t: 'The day itself', d: '{{p}} is waiting at the end of the aisle. You have straightened your sleeves four times. Right now it can still go any way at all.', c: {
     big: ['Grand: two hundred guests and a band.', 'It costs {{amt}} and you remember almost nothing except the way {{p}} looked at you.'],
@@ -189,4 +189,16 @@ export const system: EventTexts = {
     equal: ['Equal shares.', 'Nobody says a word, but everyone sits up a little straighter.'],
     greedy: ['Keep the most for yourself.', 'Nobody objects. You note who stayed silent the longest.', '{{c}} stands up, puts on {{c_his}} coat and says: "I\'ll remember this." {{c_He}} keeps that promise.'],
     anon: ['Give most of it away anonymously.', 'The children\'s hospital reports a miracle. {{c}} says you have lost your mind, and tells everyone about it.'] } },
+  mission_race: { t: 'Behind the industrial estate', d: 'Two rows of headlights, a chalk line on the tarmac and your pile of money on a bonnet. "All of it on yourself?" someone asks. The others laugh. You do not.', c: {
+    car: ['Put everything into the car.', 'For weeks your hands smell of oil. When you start it up, the conversations around you stop.'],
+    route: ['Drive the route until you dream it.', 'Night after night, until you know every bend. Even the one where everybody brakes.'],
+    bluff: ['Let them think you have already won.', 'You say almost nothing, and smile. Around you they start to doubt themselves.', 'Your joke dies on the tarmac. Now you are the one who sleeps badly.'],
+    off: ['Pull out.', 'You do not get your stake back. You drive home, and stop at every amber light.'] } },
+  mission_race_go: { t: 'The line', d: 'Engines on both sides. Someone raises a torch. It goes very quiet in your head, so quiet that you can hear your own breathing.', c: {
+    go: ['Drive.', 'Three minutes in which nothing else exists. Then the line, and nobody in front of you. They count out the money on your own bonnet.', 'In the last bend you slide wide and everyone passes you. Your stake is gone. Then the sky behind you turns blue.'],
+    off: ['Switch off the engine.', 'You get out. Someone shouts something ugly. You are still alive, and you walk home.'] } },
+  mission_race_stop: { t: 'Blue in the mirror', d: 'Everyone shoots off in a different direction. One pair of lights stays in your mirror. It has chosen you.', c: {
+    gas: ['Keep driving.', 'A traffic light, a bridge, a long dark road. Then your mirror is empty, and only now do your legs really shake.', 'The bend arrives before you do. The last thing you hear is glass. Then someone asks for your name, very calmly.'],
+    walk: ['Leave the car and walk away.', 'You stroll past two officers with your hands in your pockets. You never see the car again.', '"Lovely evening for a walk," says an officer. "Would these happen to be your keys?"'],
+    park: ['Stop and open your window.', '"Licence," she says, and then, more softly: "Do you know how often I stand at some parent\'s door because of this?"'] } },
 };

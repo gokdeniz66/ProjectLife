@@ -209,7 +209,6 @@ export interface GameState {
   age: number;
   alive: boolean;
   death?: { cause: string; age: number };
-  orientation: 'm' | 'f' | 'any';
   familyWealth: 0 | 1 | 2;
   stats: Stats;
   addiction: number;

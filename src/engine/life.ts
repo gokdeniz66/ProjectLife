@@ -1,7 +1,10 @@
+import { isLife, racketById } from '../content/assets';
 import { CAREERS, careerById, programById } from '../content/careers';
+import { eventById } from '../content/events';
 import { TOWNS } from './names';
 import { addChar, agePeople, byKind, changeRel, childrenOf, isFamily, living, mortality, parentsOf, partnerOf, query, setKind } from './people';
 import { arrest, cine, crimeRank, die, endJob, graduate, milestone, queue, release, retire } from './core';
+import { caughtKilling, hitsOf } from './hitman';
 import { addCash, atHome, netWorth, yearMoney } from './money';
 import { bump } from './effects';
 import { dueNow, letPass, mustStop, offerCrossroads, planYear, pump } from './director';
@@ -9,7 +12,7 @@ import { checkAchievements } from './achievements';
 import { chance, clamp, int, pick, range } from './rng';
 import type { GameState, Mode, Stats } from './types';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export const ENERGY = 5;
 /** A short life keeps a little room for the side panels, so it stays short. */
 export const SHORT_ENERGY = 1;
@@ -29,7 +32,6 @@ export function createLife(name: string, seed: number, now: number, mode: Mode =
     hometown: '',
     age: 0,
     alive: true,
-    orientation: 'any',
     familyWealth: 1,
     stats: { health: 80, happiness: 70, intelligence: 50, confidence: 50, appearance: 50, reputation: 50 },
     addiction: 0,
@@ -171,7 +173,9 @@ function healthYear(s: GameState) {
   const close = living(s).filter((c) => !c.estranged && c.rel >= 60 && c.kind !== 'acquaintance').length;
   const base = 40 + Math.min(18, close * 3.2) + (s.stats.health - 50) * 0.16 + (partnerOf(s) ? (partnerOf(s)!.rel - 50) * 0.16 : 0)
     + (s.lifestyle === 'luxury' ? 3 : s.lifestyle === 'frugal' ? -3 : 0) - Math.min(12, s.debt / 9000) - s.addiction * 0.2
-    - (s.prison ? 32 : 0) - (s.illness ? 8 : 0) + Math.min(4, s.properties.length);
+    - (s.prison ? 32 : 0) - (s.illness ? 8 : 0) + Math.min(4, s.properties.length)
+    // Some things do not wear off, though leaving that life behind helps.
+    - Math.min(14, hitsOf(s) * 3.5) * (s.crime.left ? 0.5 : 1);
   s.stats.happiness = clamp(s.stats.happiness + (base - s.stats.happiness) * 0.24);
 
   if (!s.illness && a > 24) {
@@ -219,14 +223,13 @@ function crimeYear(s: GameState) {
   }
   if (c.heat > 30 && chance(s, (c.heat - 22) / 190)) {
     const rank = crimeRank(s);
-    if (c.heat > 62 || chance(s, 0.35)) {
-      const charge = pick(s, c.rackets.length ? c.rackets.map((r) => RACKET_CHARGE[r] ?? 'organised') : [c.gang ? 'organised' : rank >= 2 ? 'fraud' : 'theft']);
+    if (hitsOf(s) && s.age - (s.flags.hit_at ?? 0) <= 3 && chance(s, 0.4)) caughtKilling(s);
+    else if (c.heat > 62 || chance(s, 0.35)) {
+      const charge = pick(s, c.rackets.length ? c.rackets.map((r) => racketById(r).charge) : [c.gang ? 'organised' : rank >= 2 ? 'fraud' : 'theft']);
       arrest(s, charge, rank >= 4 ? [3, 9] : rank >= 2 ? [1, 4] : [0, 1], 30 + c.heat * 0.5);
     } else queue(s, 'sys_investigation');
   }
 }
-
-const RACKET_CHARGE: Record<string, string> = { fencing: 'theft', protection: 'organised', gambling: 'fraud', substances: 'trafficking', smuggling: 'trafficking' };
 
 /** A finished degree opens the door it was meant for: an offer from the field itself. */
 function fieldOffer(s: GameState, field?: string) {
@@ -244,6 +247,8 @@ function prisonYear(s: GameState) {
   p.yearsLeft -= 1;
   p.behaviour = clamp(p.behaviour + range(s, -3, 5));
   if (p.yearsLeft >= 1 && p.behaviour >= 72 && chance(s, 0.35)) p.yearsLeft -= 1;
+  // Life means life, unless a judge looks again after twenty-five years.
+  if (isLife(p.sentence) && s.age - p.since >= 25 && p.behaviour >= 60 && chance(s, 0.07)) p.yearsLeft = 0;
   bump(s, 'health', -1);
   const partner = partnerOf(s);
   if (partner) {
@@ -385,11 +390,51 @@ function leap(s: GameState) {
   s.cines.push(...(s.alive ? fresh.slice(-2) : fresh.filter((c) => c.type === 'death')));
 }
 
+/** Sitting out a sentence in one go: possible whenever nothing outside prison life is waiting for an answer. */
+export const canServe = (s: GameState) => s.alive && !!s.prison
+  && (!s.current || eventById(s.current.id)?.where === 'prison')
+  && !s.scheduled.some((e) => e.age <= s.age && e.id.startsWith('sys_'));
+
+/** Passes the years until the gate opens, in either mode. Only the end of a life stops it earlier. */
+export function serveTime(s: GameState): boolean {
+  if (!canServe(s)) return false;
+  const from = s.age;
+  const films = s.cines.length;
+  s.current = null;
+  s.leapFrom = from;
+  while (s.prison && s.alive) {
+    for (const c of living(s)) if (c.rel >= 45) c.lastContact = s.age;
+    passYear(s);
+    letPass(s);
+    // What could not pass by itself waits outside the gate, once each.
+    const told = new Set<string>();
+    s.scheduled = s.scheduled.filter((e) => {
+      const key = `${e.id}${JSON.stringify(e.cast)}`;
+      if (e.age > s.age || !e.id.startsWith('sys_')) return true;
+      return !told.has(key) && !!told.add(key);
+    });
+    if (s.scheduled.some((e) => e.age <= s.age && e.id.startsWith('sys_last'))) break;
+  }
+  const gate = s.scheduled.findIndex((e) => e.id === 'sys_release');
+  if (gate > 0) s.scheduled.unshift(...s.scheduled.splice(gate, 1));
+  const fresh = s.cines.splice(films);
+  s.cines.push(...fresh.filter((c) => c.type === (s.alive ? 'release' : 'death')));
+  newYear(s, from);
+  return true;
+}
+
 export function ageUp(s: GameState): boolean {
   if (!canAge(s)) return false;
   const from = s.age;
+  delete s.leapFrom;
+  if (s.mode === 'short') leap(s); else passYear(s);
+  newYear(s, from);
+  return true;
+}
+
+/** Hands the year, or the year the player lands in, back to the player. */
+function newYear(s: GameState, from: number) {
   const short = s.mode === 'short';
-  if (short) leap(s); else passYear(s);
   s.energy = short
     ? (s.age < 18 ? 0 : SHORT_ENERGY)
     : s.age < 6 ? 0 : s.age < 13 ? 2 : s.age < 18 ? 4 : s.prison ? 3 : s.age > 82 ? 3 : ENERGY;
@@ -402,7 +447,6 @@ export function ageUp(s: GameState): boolean {
     pump(s);
   }
   checkAchievements(s);
-  return true;
 }
 
 export { addCash, endJob, retire, setKind };

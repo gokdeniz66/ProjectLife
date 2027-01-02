@@ -67,7 +67,7 @@ export const system: EventTexts = {
     bankrupt: ['Je failliet laten verklaren.', 'Iemand loopt door je huis met stickers. Daarna heb je niets, ook geen schuld.'] } },
   sys_new_love: { t: 'Nog een drankje?', d: 'De ober zet de stoelen op de tafels. {{n}} en jij zijn de laatsten. Buiten regent het, en geen van jullie pakt een jas.', c: {
     again: ['"Wat doe je morgen?"', '{{n}} lacht. "Jou zien, blijkbaar." Zo ben je ineens met iemand.', '{{n}} kijkt op {{n_his}} telefoon. "Het was gezellig." Verleden tijd.'],
-    friends: ['Zeggen dat je een vriend zoekt.', '{{n}} haalt opgelucht adem. "Ik ook, eigenlijk."'],
+    friends: ['Zeggen dat je vooral vriendschap zoekt.', '{{n}} haalt opgelucht adem. "Ik ook, eigenlijk."'],
     no: ['De rekening vragen.', 'Jullie geven elkaar een hand. Een hand.'] } },
   sys_wedding: { t: 'De dag zelf', d: '{{p}} wacht aan het eind van het gangpad. Je hebt je mouwen al vier keer rechtgetrokken. Nu kan het nog op elke manier.', c: {
     big: ['Groots: tweehonderd gasten en een orkest.', 'Het kost {{amt}} en je weet er bijna niets meer van, behalve hoe {{p}} keek.'],
@@ -189,4 +189,16 @@ export const system: EventTexts = {
     equal: ['Iedereen gelijk.', 'Niemand zegt iets, maar iedereen gaat iets rechter zitten.'],
     greedy: ['Zelf het meeste houden.', 'Niemand protesteert. Je noteert wie het langst zweeg.', '{{c}} staat op, trekt {{c_his}} jas aan en zegt: "Dit onthoud ik." {{c_He}} houdt woord.'],
     anon: ['Het grootste deel anoniem weggeven.', 'Het kinderziekenhuis meldt een wonder. {{c}} verklaart je voor gek, en vertelt het aan iedereen.'] } },
+  mission_race: { t: 'Achter het industrieterrein', d: 'Twee rijen koplampen, een krijtstreep op het asfalt en jouw stapel geld op een motorkap. "Alles op jezelf?" vraagt iemand. De anderen lachen. Jij niet.', c: {
+    car: ['Alles in de auto steken.', 'Wekenlang ruiken je handen naar olie. Als je hem start, houden de gesprekken om je heen op.'],
+    route: ['De route rijden tot je hem droomt.', 'Nacht na nacht, tot je elke bocht kent. Ook die ene waar iedereen remt.'],
+    bluff: ['Ze laten denken dat je al gewonnen hebt.', 'Je zegt bijna niets en glimlacht. Om je heen beginnen ze aan zichzelf te twijfelen.', 'Je grap valt dood op het asfalt. Nu ben jij degene die slecht slaapt.'],
+    off: ['Je terugtrekken.', 'Je inzet krijg je niet terug. Je rijdt naar huis, en stopt voor elk oranje licht.'] } },
+  mission_race_go: { t: 'De streep', d: 'Motoren aan weerszijden. Iemand heft een zaklamp. Het wordt heel stil in je hoofd, zo stil dat je je eigen ademhaling hoort.', c: {
+    go: ['Rijden.', 'Drie minuten waarin niets anders bestaat. Dan de streep, en niemand voor je. Ze tellen het geld uit op je eigen motorkap.', 'In de laatste bocht schuif je weg en rijdt iedereen je voorbij. Je inzet is weg. Dan kleurt de hemel achter je blauw.'],
+    off: ['De motor uitzetten.', 'Je stapt uit. Iemand roept iets lelijks. Je leeft nog, en je loopt naar huis.'] } },
+  mission_race_stop: { t: 'Blauw in je spiegel', d: 'Iedereen schiet een andere kant op. In je spiegel blijft één paar lichten hangen. Die heeft jou gekozen.', c: {
+    gas: ['Doorrijden.', 'Een stoplicht, een brug, een lange donkere weg. Dan is je spiegel leeg, en trillen je benen pas echt.', 'De bocht komt sneller dan jij. Het laatste wat je hoort is glas. Daarna vraagt iemand heel rustig naar je naam.'],
+    walk: ['De auto achterlaten en weglopen.', 'Je slentert langs twee agenten met je handen in je zakken. De auto zie je nooit meer terug.', '"Mooie avond voor een wandeling," zegt een agent. "Zijn dit toevallig jouw sleutels?"'],
+    park: ['Stoppen en je raam openen.', '"Rijbewijs," zegt ze, en dan, zachter: "Weet je hoe vaak ik hier bij ouders aan de deur sta?"'] } },
 };

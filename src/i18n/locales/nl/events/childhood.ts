@@ -173,10 +173,10 @@ export const childhood: EventTexts = {
     block: ['Hem blokkeren.', 'Je kijkt naar het lege scherm. Je weet niet wie het was, en je weet dat dat precies het punt is.'],
     parents: ['Het thuis laten zien.', 'Je {{o_rel}} wordt heel rustig en belt iemand. "Goed dat je dit laat zien," zegt {{o_he}}, drie keer.'],
     reply: ['Alleen je straatnaam geven.', 'Het voelt fout zodra je op enter drukt. Je verwijdert alles en slaapt slecht.', 'Twee dagen later staat er een auto in de straat die er niet hoort. Je rent naar binnen. De politie neemt de computer mee.'] } },
-  first_crush: { t: 'Vlinders', d: 'In de rij voor de kantine gebeurt het. Iemand lacht om iets, zomaar, en jouw maag doet iets nieuws. Je denkt er de hele middag aan.', c: {
-    boy: ['Het was een jongen.', 'Je schrijft zijn naam op de laatste bladzijde van je agenda en scheurt die er daarna voor de zekerheid uit.'],
-    girl: ['Het was een meisje.', 'Je schrijft haar naam op de laatste bladzijde van je agenda en scheurt die er daarna voor de zekerheid uit.'],
-    both: ['Het waren er eigenlijk twee.', 'Een jongen én een meisje, binnen een week. Je hart lijkt geen voorkeur te hebben, en dat is ook een antwoord.'] } },
+  first_crush: { t: 'Vlinders', d: 'In de rij voor de kantine gebeurt het. Een meisje lacht om iets, zomaar, en jouw maag doet iets nieuws. Je denkt er de hele middag aan.', c: {
+    write: ['Haar naam opschrijven.', 'Je schrijft haar naam op de laatste bladzijde van je agenda en scheurt die er daarna voor de zekerheid uit.'],
+    talk: ['Iets tegen haar zeggen.', '"Is dat de soep?" vraag je. Het is de soep. Ze lacht weer, en deze keer om jou.', '"Hoi," zeg je, tegen je eigen dienblad. Ze is al doorgelopen.'],
+    keep: ['Het voor jezelf houden.', 'Niemand weet het. Je loopt de hele week net iets langzamer langs haar kluisje.'] } },
   camp: { t: 'Zomerkamp', d: 'De zaklamp gaat rond in tent vier. {{n}} heeft een plan om de tent van de leiding te laten inzakken.', c: {
     story: ['Liever een spookverhaal vertellen.', 'Je verzint het ter plekke. Om middernacht slapen er negen kinderen in één tent.'],
     raid: ['Meedoen.', 'Twee haringen, één ruk, een hoop geschreeuw. Jullie liggen in je slaapzak te schudden van het lachen.', 'De leiding stond klaar met een emmer water. {{n}} en jij schillen samen veertig kilo aardappels.'],

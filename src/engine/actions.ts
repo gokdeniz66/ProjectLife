@@ -1,8 +1,9 @@
-import { BUSINESSES, MISSIONS, PETTY, PROPERTIES, RACKETS, businessById, missionById, pettyById, propertyById, racketById } from '../content/assets';
+import { BUSINESSES, MISSIONS, PETTY, PROPERTIES, RACKETS, businessById, isLife, missionById, pettyById, propertyById, racketById } from '../content/assets';
 import { CAREERS, PROGRAMS, careerById, programById } from '../content/careers';
 import { BIZ_NAMES } from './names';
-import { addChar, byKind, childrenOf, has, loveGender, parentsOf, partnerOf } from './people';
-import { addRacket, arrest, breakUp, crimeRank, endJob, enrol, joinGang, leaveCrime, milestone, queue, raise, retire, streetSense } from './core';
+import { hitBlock, startHit } from './hitman';
+import { addChar, byKind, childrenOf, has, LOVE, parentsOf, partnerOf } from './people';
+import { addRacket, arrest, breakUp, crimeRank, endJob, enrol, joinGang, leaveCrime, milestone, queue, raise, retire, startMission, streetSense } from './core';
 import { addCash, bankrupt, netWorth, ownHome } from './money';
 import { applyFx, diff, impactOf, record, snapshot } from './effects';
 import { pump } from './director';
@@ -166,7 +167,7 @@ const DEFS: ActionDef[] = [
     run: (s) => {
       const p = 0.32 + (s.stats.appearance - 50) / 180 + (s.stats.confidence - 50) / 180 + s.fame / 260;
       if (rand(s) >= p) return lose(undefined, undefined, { hap: -3, con: -1 });
-      const c = addChar(s, 'acquaintance', { gender: loveGender(s), age: Math.max(s.age < 18 ? s.age : 18, s.age + int(s, -5, 5)), rel: int(s, 48, 66) });
+      const c = addChar(s, 'acquaintance', { gender: LOVE, age: Math.max(s.age < 18 ? s.age : 18, s.age + int(s, -5, 5)), rel: int(s, 48, 66) });
       queue(s, 'sys_new_love', 0, { n: c.id });
       return win({ x: c.id }, undefined, { hap: 4 });
     },
@@ -338,10 +339,10 @@ const DEFS: ActionDef[] = [
       delete s.flags.redeemed;
       if (!byKind(s, 'contact').length && s.crime.crimes >= 2) addChar(s, 'contact', { age: Math.max(16, s.age + int(s, 0, 6)), rel: 50 });
       if (rand(s) < p) {
-        const amt = nice(range(s, def.min, def.max) * (1 + s.crime.rep / 90));
-        return win(undefined, { amt }, { amtDirty: 1, crim: def.rep, heat: def.heat, con: 2 });
+        const amt = nice(Math.min(def.max, range(s, def.min, def.max) * (1 + s.crime.rep / 90)));
+        return win(undefined, { amt }, { amtDirty: 1, crim: def.rep, heat: def.heat, con: 2, ...(def.good ? { rep: -def.good } : {}) });
       }
-      if (chance(s, 0.62)) arrest(s, d.id === 'scam' || d.id === 'fraud' ? 'fraud' : d.id === 'burglary' ? 'burglary' : 'theft', def.years, int(s, 40, 80));
+      if (chance(s, 0.62)) arrest(s, def.charge, def.years, int(s, 40, 80));
       return lose(undefined, undefined, { heat: def.heat * 2, hap: -5, crim: 1 });
     },
   })),
@@ -390,9 +391,10 @@ const DEFS: ActionDef[] = [
   {
     id: 'launder', energy: 1, block: (s) => (s.prison ? 'prison' : s.crime.dirty < 500 ? 'dirty' : null),
     run: (s) => {
-      // Purely a conversion rate: legitimate businesses make it better.
-      const rate = Math.min(0.88, 0.52 + s.businesses.length * 0.14);
-      const from = Math.min(s.crime.dirty, Math.max(25000, s.crime.dirty * 0.12, bizTurnover(s) * 1.5));
+      // Purely a conversion rate: legitimate businesses make it better, and so does a front.
+      const front = s.crime.rackets.some((r) => racketById(r).front);
+      const rate = Math.min(0.88, 0.52 + s.businesses.length * 0.14 + (front ? 0.16 : 0));
+      const from = Math.min(s.crime.dirty, Math.max(front ? 60000 : 25000, s.crime.dirty * (front ? 0.25 : 0.12), bizTurnover(s) * 1.5));
       const amt = nice(from * rate);
       s.crime.dirty -= from;
       s.cash += amt;
@@ -407,18 +409,18 @@ const DEFS: ActionDef[] = [
       const m = missionById(a!);
       const d = Math.min(m.stake, s.crime.dirty);
       s.crime.dirty -= d; addCash(s, -(m.stake - d));
-      s.crime.crimes += 1; s.crime.missions += 1;
-      queue(s, 'mission_plan', 0, {}, { mission: `@missions.${a}`, mid: a!, prep: 0 });
+      startMission(s, a!);
       return { o: 0, vars: { mission: `@missions.${a}` }, silent: true };
     },
   },
+  { id: 'contract', energy: 2, block: (s, a) => hitBlock(s, a!), run: (s, a) => { startHit(s, a!); return { o: 0, silent: true }; } },
   { id: 'quitcrime', energy: 1, block: (s) => (s.crime.left || s.crime.rep < 1 ? 'none' : null), run: (s) => { if (s.crime.gang) { queue(s, 'sys_leave_gang', 0, {}, { gang: s.crime.gang.name }); return { o: 0, silent: true }; } leaveCrime(s); return win(undefined, undefined, { hap: 8, con: 3, rep: 4 }, true); } },
 
   /* prison */
   { id: 'p_study', energy: 1, block: (s) => (s.prison ? null : 'none'), run: (s) => { s.flags.p_study = (s.flags.p_study ?? 0) + 1; if (s.flags.p_study >= 3 && s.education.level < 2) { s.education.level = 2; milestone(s, 'secondaryDone'); return lose(undefined, undefined, { int: 5, con: 6, hap: 8, behave: 8 }, true); } return win(undefined, undefined, { int: 4, behave: 7, hap: 1 }); } },
   { id: 'p_work', energy: 1, block: (s) => (s.prison ? null : 'none'), run: () => win(undefined, undefined, { behave: 9, cash: 600 }) },
   { id: 'p_call', energy: 1, block: (s) => (s.prison && [...parentsOf(s), ...childrenOf(s), ...byKind(s, 'spouse', 'partner', 'sibling')].some((c) => c.alive) ? null : 'none'), run: (s) => { const c = pick(s, [...parentsOf(s), ...childrenOf(s).filter((k) => k.alive), ...byKind(s, 'spouse', 'partner', 'sibling')]); return win({ x: c.id }, undefined, { rel: { x: 10 }, hap: 5 }); } },
-  { id: 'p_appeal', energy: 1, block: (s) => (!s.prison ? 'none' : s.flags.appealed === s.age ? 'done' : s.prison.yearsLeft < 1 ? 'none' : s.cash < 4000 ? 'cash' : null), run: (s) => { s.flags.appealed = s.age; const p = s.prison!; if (rand(s) < 0.16 + (p.behaviour - 50) / 180) { const n = Math.max(1, Math.round(p.yearsLeft * 0.4)); p.yearsLeft = Math.max(0.5, p.yearsLeft - n); return win(undefined, { n, amt: 4000 }, { amt: -1, hap: 14 }, true); } return lose(undefined, { amt: 4000 }, { amt: -1, hap: -6 }); } },
+  { id: 'p_appeal', energy: 1, block: (s) => (!s.prison ? 'none' : s.flags.appealed === s.age ? 'done' : s.prison.yearsLeft < 1 || isLife(s.prison.sentence) ? 'none' : s.cash < 4000 ? 'cash' : null), run: (s) => { s.flags.appealed = s.age; const p = s.prison!; if (rand(s) < 0.16 + (p.behaviour - 50) / 180) { const n = Math.max(1, Math.round(p.yearsLeft * 0.4)); p.yearsLeft = Math.max(0.5, p.yearsLeft - n); return win(undefined, { n, amt: 4000 }, { amt: -1, hap: 14 }, true); } return lose(undefined, { amt: 4000 }, { amt: -1, hap: -6 }); } },
 ];
 
 const gangBlock = (s: GameState, lead: boolean): Block | null => (s.prison ? 'prison' : !s.crime.gang ? 'gang' : lead && !s.crime.gang.leader && crimeRank(s) < 4 ? 'rank' : null);

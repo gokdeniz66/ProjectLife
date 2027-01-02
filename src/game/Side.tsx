@@ -3,6 +3,7 @@ import { crimeRank } from '../engine/core';
 import { netWorth } from '../engine/money';
 import { partnerOf } from '../engine/people';
 import { ENERGY, SHORT_ENERGY } from '../engine/life';
+import { isLife } from '../content/assets';
 import type { GameState, StatKey } from '../engine/types';
 import { moneyShort, money, term } from '../i18n/render';
 import { useApp } from '../state/app';
@@ -17,7 +18,7 @@ export function useStanding(s: GameState) {
   const { t } = useTranslation();
   const lang = useLang();
   const rank = crimeRank(s);
-  if (s.prison) return t('standing.prison', { count: Math.max(1, Math.ceil(s.prison.yearsLeft)) });
+  if (s.prison) return isLife(s.prison.sentence) ? t('standing.life') : t('standing.prison', { count: Math.max(1, Math.ceil(s.prison.yearsLeft)) });
   if (s.age < 4) return t('standing.baby');
   if (s.age < 12) return t('standing.child');
   if (s.age < 18) return t(s.education.droppedOut ? 'standing.dropout' : 'standing.pupil');

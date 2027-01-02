@@ -18,6 +18,7 @@ it('keeps every life consistent from birth to death', () => {
       expect(Number.isFinite(netWorth(s))).toBe(true);
       expect(s.resolved).toBeGreaterThanOrEqual(3);
       expect(s.resolved).toBeLessThanOrEqual(16);
+      expect(Object.values(s.chars).filter((c) => ['partner', 'spouse', 'ex'].includes(c.kind) && c.gender !== 'f')).toEqual([]);
       expect(Object.values(s.chars).filter((c) => c.alive && (c.kind === 'partner' || c.kind === 'spouse')).length).toBeLessThanOrEqual(1);
       if (s.prison) expect(s.job).toBeNull();
     });

@@ -7,6 +7,7 @@ import { life } from './life';
 import { shadow } from './shadow';
 import { everyday } from './everyday';
 import { crossroads } from './crossroads';
+import { hitman } from './hitman';
 import { system } from './system';
 
-export const events: EventTexts = { ...childhood, ...teen, ...bonds, ...work, ...life, ...shadow, ...everyday, ...crossroads, ...system };
+export const events: EventTexts = { ...childhood, ...teen, ...bonds, ...work, ...life, ...shadow, ...everyday, ...crossroads, ...hitman, ...system };

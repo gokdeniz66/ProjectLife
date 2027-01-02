@@ -41,6 +41,8 @@ npm run typecheck  # alleen typecontrole
 
 **Kort leven.** `leap` in `src/engine/life.ts` bepaalt hoeveel jaar een sprong duurt, `PASSING` in `src/engine/director.ts` wat er onderweg vanzelf gebeurt, en `src/content/events/crossroads.ts` bevat de grote keuzes die alleen daar voorkomen.
 
+**Onderwereld.** Klusjes, grote klussen, vaste inkomsten en moordopdrachten staan als getallen in `src/content/assets.ts`. De regels van de huurmoordenaar staan in `src/engine/hitman.ts`, zijn verhaal in `src/content/events/hitman.ts`. `serveTime` in `src/engine/life.ts` spoelt door tot je vrijkomt.
+
 **Taal.** Kopieer `src/i18n/locales/en`, vertaal de bestanden en voeg de taal toe aan `LANGS` in `src/i18n/index.ts`.
 
 **Muziek.** In `src/audio/tracks.ts` heeft elke stemming een track. Een track mag een partituur zijn of een geluidsbestand dat je in `public/` zet.

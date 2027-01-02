@@ -8,7 +8,7 @@ export const ui: typeof en = {
     continueNote_one: '{{name}}, {{count}} jaar', continueNote_other: '{{name}}, {{count}} jaar', noLife: 'Geen leven bezig',
   },
   new: {
-    title: 'Hoe heet je?', body: 'Meer mag je over jezelf niet kiezen. Je familie, je talenten en je stad liggen al vast.', placeholder: 'Voor- en achternaam', begin: 'Geboren worden',
+    title: 'Hoe heet je?', body: 'Je wordt geboren als jongen. Je familie, je talenten en je stad liggen al vast.', placeholder: 'Voor- en achternaam', begin: 'Geboren worden',
     error: 'Vul een naam in met minstens één letter.', full: 'Al je levens zijn bezet', fullBody: 'Je leidt al zes levens tegelijk. Maak er een af of verwijder er een om opnieuw te beginnen.',
     mode: 'Hoe lang wil je spelen?', modeFull: 'Volledig leven', modeFullNote: 'Jaar voor jaar, met alle keuzes. Neem er de tijd voor.', modeShort: 'Kort leven', modeShortNote: 'Alleen de grote momenten. Klaar in 5 tot 10 minuten.',
   },
@@ -32,7 +32,7 @@ export const ui: typeof en = {
     family: 'Familie', school: 'School', friends: 'Vriendschap', bullying: 'Pesten', hobby: 'Hobby', party: 'Uitgaan', romance: 'Liefde', work: 'Werk', money: 'Geld', business: 'Zaken', housing: 'Wonen',
     marriage: 'Huwelijk', parenting: 'Ouderschap', health: 'Gezondheid', crime: 'Onderwereld', police: 'Politie', prison: 'Gevangenis', legal: 'Justitie', travel: 'Reizen', achievement: 'Mijlpaal', fortune: 'Het lot', ageing: 'Ouder worden',
   },
-  standing: {
+  standing: { life: 'In de gevangenis, levenslang',
     baby: 'Ontdekt de wereld', child: 'Op de basisschool', pupil: 'Op de middelbare school', dropout: 'Van school gegaan', student: 'Studeert: {{program}}', owner: 'Ondernemer', retired: 'Met pensioen', none: 'Zonder baan',
     prison_one: 'In de gevangenis, nog {{count}} jaar', prison_other: 'In de gevangenis, nog {{count}} jaar', with: 'Samen met {{name}}',
   },
@@ -58,13 +58,13 @@ export const ui: typeof en = {
     companies: 'Bedrijven', profit: 'vorig jaar {{amount}}', quality: 'Kwaliteit', expand: 'Uitbreiden ({{amount}})', start: 'Beginnen: {{type}}', startCost: 'Startkapitaal {{amount}}',
   },
   lifestyle: { frugal: 'Zuinig', normal: 'Gewoon', luxury: 'Luxe' },
-  crime: {
+  crime: { contracts: 'Huurmoordenaar', contractsNote: 'Eén opdracht per jaar. Je riskeert vijftien jaar tot levenslang, en elke naam blijft bij je.', alias_one: 'Ze noemen je {{alias}}. {{count}} opdracht uitgevoerd. Dat drukt op je geluk, ook als je slaapt.', alias_other: 'Ze noemen je {{alias}}. {{count}} opdrachten uitgevoerd. Dat drukt op je geluk, ook als je slaapt.', contractNote: 'Betaalt {{amount}}, basiskans {{pct}}%',
     child: 'Hier is niets voor een kind. Ga buiten spelen.', rank: 'Je plek in de onderwereld', rep: 'Criminele reputatie', heat: 'Aandacht van de politie', dirtyHeld: 'Je houdt {{amount}} aan zwart geld verborgen.', record_one: '{{count}} veroordeling op je naam.', record_other: '{{count}} veroordelingen op je naam.',
-    launderNote: 'Kost een deel van het bedrag; echte bedrijven helpen', leads_one: 'Je leidt {{count}} persoon. Rivaal: {{rival}}.', leads_other: 'Je leidt {{count}} mensen. Rivaal: {{rival}}.', member_one: 'Een bende van {{count}}. Rivaal: {{rival}}.', member_other: 'Een bende van {{count}}. Rivaal: {{rival}}.',
+    launderNote: 'Kost een deel van het bedrag; echte bedrijven en een nachtclub helpen', leads_one: 'Je leidt {{count}} persoon. Rivaal: {{rival}}.', leads_other: 'Je leidt {{count}} mensen. Rivaal: {{rival}}.', member_one: 'Een bende van {{count}}. Rivaal: {{rival}}.', member_other: 'Een bende van {{count}}. Rivaal: {{rival}}.',
     loyalty: 'Loyaliteit', territory: 'Gebied', tension: 'Spanning met de rivaal', gang: 'Bende', missions: 'Grote klussen', missionsNote: 'Zeldzaam, duur om voor te bereiden en gevaarlijk. Onderweg kan er veel misgaan.', missionNote: 'Inzet {{stake}}, tot {{loot}}, basiskans {{pct}}%',
-    rackets: 'Praktijken', racketsNote: 'Ze leveren elk jaar zwart geld op, en aandacht van de politie.', running: 'Loopt', racketNote: 'Kost {{cost}}, levert ongeveer {{income}} per jaar op', petty: 'Kleine klussen', pettyNote: 'Snel geld. Ook snel problemen.', upTo: 'Tot {{amount}}',
+    rackets: 'Praktijken', racketsNote: 'Ze leveren elk jaar zwart geld op, en aandacht van de politie.', running: 'Loopt', racketNote: 'Kost {{cost}}, levert ongeveer {{income}} per jaar op', petty: 'Kleine klussen', pettyNote: 'Snel geld. Ook snel problemen.', upTo: 'Tot {{amount}}', upToName: 'Tot {{amount}}, kost je goede naam', front: 'maakt witwassen makkelijker',
   },
-  prison: { title: 'Je straf uitzitten', left_one: 'Nog {{count}} jaar. Goed gedrag kan dat korter maken.', left_other: 'Nog {{count}} jaar. Goed gedrag kan dat korter maken.', behaviour: 'Gedrag', respect: 'Respect' },
+  prison: { life: 'Levenslang. Na vijfentwintig jaar kan een rechter nog één keer kijken, als je je goed gedraagt.', title: 'Je straf uitzitten', left_one: 'Nog {{count}} jaar. Goed gedrag kan dat korter maken.', left_other: 'Nog {{count}} jaar. Goed gedrag kan dat korter maken.', behaviour: 'Gedrag', respect: 'Respect', skip: 'Doorspoelen tot je vrijkomt', skipNote: 'De jaren gaan in één keer voorbij. Werken, leren en bellen kan dan niet meer.' },
   block: {
     energy: 'Geen tijd meer dit jaar', age: 'Niet op jouw leeftijd', cash: 'Niet genoeg geld', edu: 'Vraagt een hoger diploma', field: 'Vraagt een andere studierichting', grades: 'Je cijfers zijn te laag', int: 'Vraagt meer intelligentie', con: 'Vraagt meer zelfvertrouwen', app: 'Vraagt een beter uiterlijk',
     health: 'Vraagt een betere gezondheid', rep: 'Vraagt een betere reputatie', record: 'Kan niet met een strafblad', busy: 'Je hebt je handen al vol', prison: 'Niet vanuit de gevangenis', rank: 'Je staat nog niet hoog genoeg', rel: 'Jullie band laat dit niet toe', done: 'Al gedaan', dirty: 'Geen zwart geld', none: 'Kan nu niet', bank: 'De bank weigert', event: 'Maak eerst je verhaal af', job: 'Je hebt geen baan', gang: 'Je hebt geen bende',
@@ -89,7 +89,7 @@ export const ui: typeof en = {
     made: { name: 'Een van ons', desc: 'Word onderdeel van een bende.' }, heist: { name: 'De stille kluis', desc: 'Laat de bankklus slagen.' }, kingpin: { name: 'Koning van de nacht', desc: 'Word leider van de onderwereld.' }, inside: { name: 'Achter de tralies', desc: 'Ga naar de gevangenis.' }, redeemed: { name: 'Teruggekeerd', desc: 'Blijf tien jaar uit de misdaad.' },
     spotless: { name: 'Smetteloos', desc: 'Sterf na je zestigste zonder ooit een misdaad te plegen.' }, short_story: { name: 'Een kort verhaal', desc: 'Sterf voor je dertigste.' }, rich_alone: { name: 'Goud en stilte', desc: 'Sterf als miljonair zonder iemand die je na staat.' }, poor_loved: { name: 'Een volle kamer', desc: 'Sterf arm, omringd door vijf mensen die van je houden.' },
   },
-  report: {
+  report: { life: 'levenslang', hitLine_one: 'Uitgevoerde moordopdrachten: {{count}}.', hitLine_other: 'Uitgevoerde moordopdrachten: {{count}}.',
     causeOf: 'overleden aan {{cause}}', opening_one: 'Geboren in {{town}}. Overleden aan {{cause}}, {{count}} jaar oud.', opening_other: 'Geboren in {{town}}. Overleden aan {{cause}}, {{count}} jaar oud.', legacy: 'Wat er van je blijft', score: 'Levensscore', inNumbers: 'Een leven in cijfers',
     age: 'Leeftijd', wealth: 'Nagelaten vermogen', peak: 'Grootste vermogen', low: 'Dieptepunt', debt: 'Nagelaten schuld', education: 'Opleiding', career: 'Hoogste functie', noCareer: 'Nooit een baan gehad', businesses: 'Bedrijven opgericht', marriages: 'Huwelijken', marriagesDivorced: '{{m}}, waarvan {{d}} gescheiden', children: 'Kinderen', childrenGrand: '{{c}}, en kleinkinderen: {{g}}',
     reputation: 'Reputatie', happiness: 'Gemiddeld geluk', decisions: 'Keuzes gemaakt', crimes: 'Misdaden', prison: 'Jaren in de cel', turning: 'Keerpunten', proud: 'Waar je trots op kon zijn', noProud: 'Grote triomfen waren er niet. Wel stille dagen, en die tellen ook.', regret: 'Wat je anders zou doen', noRegret: 'Niets. Dat is zeldzaam.',
