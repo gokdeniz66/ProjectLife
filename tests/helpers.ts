@@ -1,6 +1,6 @@
 import { act, actionBlock, ACTIONS, CAREERS, PROGRAMS, PROPERTIES, MISSIONS, RACKETS, BUSINESSES } from '../src/engine/actions';
 import { choose, visibleChoices } from '../src/engine/director';
-import { HITS } from '../src/content/assets';
+import { HITS, SECURITY } from '../src/content/assets';
 import { ageUp, canAge, createLife } from '../src/engine/life';
 import type { GameState, Mode } from '../src/engine/types';
 
@@ -32,14 +32,14 @@ function botActs(s: GameState, r: () => number, style: Style) {
   const people = Object.values(s.chars).filter((c) => c.alive).map((c) => c.id);
   const any = <T,>(l: readonly T[]) => l[Math.floor(r() * l.length)];
   const ids = ACTIONS.map((a) => a.id).filter((id) => {
-    if (style === 'career') return !/petty|gang|racket|mission|contract|recruit|expand|launder|gamble/.test(id);
+    if (style === 'career') return !/petty|gang|racket|mission|contract|trap|cook_|sell_|rip|recruit|expand|launder|gamble/.test(id);
     return true;
   });
   const focus = style === 'career' ? ['enrol', 'study', 'apply', 'workhard', 'raise', 'buy', 'time', 'date', 'movein', 'propose', 'trychild', 'gym', 'invest']
-    : style === 'crime' ? ['petty_shoplift', 'petty_scam', 'petty_burglary', 'petty_fraud', 'petty_debts', 'petty_cars', 'joingang', 'foundgang', 'recruit', 'treatcrew', 'racket', 'mission', 'contract', 'expand', 'launder', 'laylow'] : [];
+    : style === 'crime' ? ['petty_shoplift', 'petty_scam', 'petty_burglary', 'petty_fraud', 'petty_debts', 'petty_cars', 'joingang', 'foundgang', 'recruit', 'treatcrew', 'racket', 'mission', 'contract', 'trap', 'trap', 'trap_secure', 'cook_self', 'cook_hired', 'sell_street', 'sell_regulars', 'sell_bulk', 'rip', 'expand', 'launder', 'laylow'] : [];
   for (let i = 0; i < 5 && !s.current; i++) {
     const id = focus.length && r() < 0.8 ? any(focus)! : any(ids)!;
-    const pool = id === 'enrol' ? PROGRAMS : id === 'apply' ? CAREERS : id === 'buy' ? PROPERTIES : id === 'mission' ? MISSIONS : id === 'contract' ? HITS : id === 'racket' || id === 'closeracket' ? RACKETS : id === 'startbiz' ? BUSINESSES : null;
+    const pool = id === 'enrol' ? PROGRAMS : id === 'apply' ? CAREERS : id === 'buy' ? PROPERTIES : id === 'mission' ? MISSIONS : id === 'contract' ? HITS : id === 'trap_secure' ? SECURITY : id === 'racket' || id === 'closeracket' ? RACKETS : id === 'startbiz' ? BUSINESSES : null;
     const arg = pool ? (any(pool as readonly { id: string }[])!).id
       : id === 'invest' || id === 'withdraw' ? '0.5'
       : /biz$/.test(id) ? s.businesses[0]?.uid : id === 'sell' || id === 'rentout' ? s.properties[0]?.uid : any(people);

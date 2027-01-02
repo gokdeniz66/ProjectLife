@@ -263,3 +263,225 @@ export function bench(g: G, x: number, base: number, w: number) {
   g.fillRect(x, base - w * 0.3, w, w * 0.03);
   for (const k of [0.08, 0.89]) g.fillRect(x + w * k, base - w * 0.39, w * 0.03, w * 0.39);
 }
+
+/** What the player wears on a job: a balaclava, or a cap with sunglasses. */
+export type Gear = 'mask' | 'shades';
+
+/** Someone in disguise, close by and facing you. Returns the part that moves: blinking eyes, or light sliding over the glasses. */
+export function disguised(g: G, x: number, top: number, r: number, bottom: number, gear: Gear, age: number, rim: string, dim = 0): (g: G, t: number) => void {
+  const y = top + r * 1.25;
+  const skin = '#7d5d49';
+  const head = new Path2D();
+  head.moveTo(x - r * 0.84, y - r * 0.2);
+  head.bezierCurveTo(x - r * 0.9, y - r * 1.5, x + r * 0.9, y - r * 1.5, x + r * 0.84, y - r * 0.2);
+  head.bezierCurveTo(x + r * 0.84, y + r * 0.55, x + r * 0.55, y + r * 1.02, x + r * 0.24, y + r * 1.16);
+  head.quadraticCurveTo(x, y + r * 1.24, x - r * 0.24, y + r * 1.16);
+  head.bezierCurveTo(x - r * 0.55, y + r * 1.02, x - r * 0.84, y + r * 0.55, x - r * 0.84, y - r * 0.2);
+  const coat = new Path2D();
+  const sh = y + r * 1.95;
+  coat.moveTo(x - r * 0.42, y + r * 1.2);
+  coat.quadraticCurveTo(x - r * 0.75, sh - r * 0.35, x - r * 1.5, sh - r * 0.1);
+  coat.bezierCurveTo(x - r * 2.25, sh + r * 0.1, x - r * 2.5, sh + r * 0.8, x - r * 2.62, bottom);
+  coat.lineTo(x + r * 2.62, bottom);
+  coat.bezierCurveTo(x + r * 2.5, sh + r * 0.8, x + r * 2.25, sh + r * 0.1, x + r * 1.5, sh - r * 0.1);
+  coat.quadraticCurveTo(x + r * 0.75, sh - r * 0.35, x + r * 0.42, y + r * 1.2);
+  coat.closePath();
+
+  const across = (left: string, mid: string, right: string) => {
+    const gr = g.createLinearGradient(x - r, 0, x + r, 0);
+    gr.addColorStop(0, left); gr.addColorStop(0.3, mid); gr.addColorStop(0.72, mid); gr.addColorStop(1, right);
+    return gr;
+  };
+  // Light from behind first, then the body over it.
+  g.save();
+  g.translate(r * 0.045, -r * 0.03);
+  g.fillStyle = rgba(rim, 0.8);
+  g.fill(coat);
+  g.fill(head);
+  g.restore();
+  const cloth = g.createLinearGradient(0, sh - r, 0, bottom);
+  cloth.addColorStop(0, '#14171d');
+  cloth.addColorStop(1, '#07080b');
+  g.fillStyle = cloth;
+  g.fill(coat);
+
+  if (gear === 'mask') {
+    g.fillStyle = across('#0d0f13', '#1d2128', '#2a2628');
+    g.fill(head);
+    g.save();
+    g.clip(head);
+    // Knitted rows follow the round of the head.
+    g.strokeStyle = 'rgba(200,210,225,.055)';
+    g.lineWidth = Math.max(0.7, r * 0.022);
+    for (let k = -1.2; k < 1.3; k += 0.085) {
+      g.beginPath();
+      g.moveTo(x - r, y + k * r);
+      g.quadraticCurveTo(x, y + (k + 0.13) * r, x + r, y + k * r);
+      g.stroke();
+    }
+    g.restore();
+    const slit = new Path2D();
+    slit.roundRect(x - r * 0.6, y - r * 0.36, r * 1.2, r * 0.4, r * 0.19);
+    g.fillStyle = skin;
+    g.fill(slit);
+    g.save();
+    g.clip(slit);
+    vertical(g, x - r, y - r * 0.4, r * 2, r * 0.3, [[0, 'rgba(0,0,0,.7)'], [1, 'rgba(0,0,0,0)']]);
+    g.strokeStyle = age > 58 ? '#6f6a66' : '#17110e';
+    g.lineWidth = r * 0.085;
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(x + s * r * 0.14, y - r * 0.235); g.lineTo(x + s * r * 0.5, y - r * 0.29); g.stroke(); }
+    g.restore();
+    g.strokeStyle = '#0a0b0e';
+    g.lineWidth = r * 0.06;
+    g.stroke(slit);
+    g.fillStyle = '#4d352c';
+    g.beginPath();
+    g.ellipse(x, y + r * 0.66, r * 0.23, r * 0.085, 0, 0, 7);
+    g.fill();
+    g.stroke();
+    g.strokeStyle = '#21130f';
+    g.lineWidth = Math.max(1, r * 0.025);
+    g.beginPath();
+    g.moveTo(x - r * 0.17, y + r * 0.66);
+    g.lineTo(x + r * 0.17, y + r * 0.66);
+    g.stroke();
+  } else {
+    g.fillStyle = across('#3a2c25', skin, '#8d6a50');
+    for (const s of [-1, 1]) { g.beginPath(); g.ellipse(x + s * r * 0.86, y + r * 0.02, r * 0.12, r * 0.24, 0, 0, 7); g.fill(); }
+    g.fill(head);
+    g.save();
+    g.clip(head);
+    g.fillStyle = age > 58 ? '#55514e' : '#14100e';
+    for (const s of [-1, 1]) g.fillRect(x + s * r * 0.79 - r * 0.1, y - r * 0.6, r * 0.2, r * 0.58);
+    vertical(g, x - r, y + r * 0.45, r * 2, r * 0.8, [[0, 'rgba(12,9,8,0)'], [0.45, 'rgba(12,9,8,.42)'], [1, 'rgba(12,9,8,.75)']]);
+    vertical(g, x - r, y - r * 0.5, r * 2, r * 0.42, [[0, 'rgba(0,0,0,.75)'], [1, 'rgba(0,0,0,0)']]);
+    g.restore();
+    g.strokeStyle = 'rgba(30,19,14,.8)';
+    g.lineWidth = Math.max(1, r * 0.035);
+    g.beginPath();
+    g.moveTo(x - r * 0.09, y + r * 0.33);
+    g.quadraticCurveTo(x, y + r * 0.38, x + r * 0.09, y + r * 0.33);
+    g.moveTo(x - r * 0.23, y + r * 0.68);
+    g.quadraticCurveTo(x, y + r * 0.655, x + r * 0.23, y + r * 0.69);
+    g.stroke();
+    // Cap: a round crown and a brim that hangs over the eyes.
+    const crown = new Path2D();
+    crown.moveTo(x - r * 0.93, y - r * 0.44);
+    crown.bezierCurveTo(x - r * 0.98, y - r * 1.68, x + r * 0.98, y - r * 1.68, x + r * 0.93, y - r * 0.44);
+    crown.quadraticCurveTo(x, y - r * 0.72, x - r * 0.93, y - r * 0.44);
+    g.save();
+    g.translate(r * 0.045, -r * 0.03);
+    g.fillStyle = rgba(rim, 0.8);
+    g.fill(crown);
+    g.restore();
+    g.fillStyle = across('#0c0e12', '#1b1f27', '#2b2729');
+    g.fill(crown);
+    g.strokeStyle = 'rgba(200,210,225,.1)';
+    g.lineWidth = Math.max(0.8, r * 0.02);
+    g.beginPath();
+    g.moveTo(x, y - r * 1.36);
+    g.lineTo(x, y - r * 0.6);
+    for (const s of [-1, 1]) { g.moveTo(x, y - r * 1.36); g.quadraticCurveTo(x + s * r * 0.55, y - r * 1.15, x + s * r * 0.6, y - r * 0.55); }
+    g.stroke();
+    g.fillStyle = '#1b1f27';
+    g.beginPath();
+    g.ellipse(x, y - r * 1.36, r * 0.07, r * 0.035, 0, 0, 7);
+    g.fill();
+    g.fillStyle = '#0b0d11';
+    g.beginPath();
+    g.moveTo(x - r * 0.95, y - r * 0.42);
+    g.quadraticCurveTo(x, y - r * 0.92, x + r * 0.95, y - r * 0.42);
+    g.quadraticCurveTo(x + r * 0.72, y - r * 0.2, x + r * 0.5, y - r * 0.27);
+    g.quadraticCurveTo(x, y - r * 0.4, x - r * 0.5, y - r * 0.27);
+    g.quadraticCurveTo(x - r * 0.72, y - r * 0.2, x - r * 0.95, y - r * 0.42);
+    g.fill();
+    g.strokeStyle = rgba(rim, 0.3);
+    g.stroke();
+  }
+  // Collar and zip.
+  g.fillStyle = '#0d0f14';
+  for (const s of [-1, 1]) {
+    g.beginPath();
+    g.moveTo(x + s * r * 0.72, y + r * 1.02);
+    g.lineTo(x + s * r * 1.02, sh - r * 0.2);
+    g.lineTo(x + s * r * 0.05, sh + r * 0.62);
+    g.lineTo(x, sh + r * 0.1);
+    g.closePath();
+    g.fill();
+    g.strokeStyle = rgba(rim, 0.16);
+    g.lineWidth = 1;
+    g.stroke();
+  }
+  g.strokeStyle = 'rgba(200,210,225,.14)';
+  g.lineWidth = Math.max(1, r * 0.03);
+  g.beginPath();
+  g.moveTo(x, sh + r * 0.55);
+  g.lineTo(x, bottom);
+  g.stroke();
+  if (dim) { g.fillStyle = `rgba(6,8,12,${dim})`; g.fill(coat); g.fill(head); }
+
+  const lens = (s: number) => {
+    const p = new Path2D();
+    p.moveTo(x + s * r * 0.09, y - r * 0.2);
+    p.lineTo(x + s * r * 0.72, y - r * 0.23);
+    p.quadraticCurveTo(x + s * r * 0.74, y + r * 0.16, x + s * r * 0.42, y + r * 0.17);
+    p.quadraticCurveTo(x + s * r * 0.12, y + r * 0.16, x + s * r * 0.09, y - r * 0.2);
+    return p;
+  };
+  const glasses = [lens(-1), lens(1)];
+  return (gg, t) => {
+    if (gear === 'mask') {
+      const beat = (t + x * 0.37) % 4.3;
+      const open = beat < 0.16 ? Math.abs(beat - 0.08) / 0.08 : 1;
+      const look = Math.sin(t * 0.55 + x) > 0.55 ? r * 0.05 : Math.sin(t * 0.55 + x) < -0.7 ? -r * 0.05 : 0;
+      for (const s of [-1, 1]) {
+        const ex = x + s * r * 0.3;
+        const ey = y - r * 0.1;
+        gg.fillStyle = `rgba(214,210,200,${0.9 - dim})`;
+        gg.beginPath();
+        gg.ellipse(ex, ey, r * 0.15, r * 0.072 * open, 0, 0, 7);
+        gg.fill();
+        if (open < 0.4) continue;
+        gg.fillStyle = '#1a120e';
+        gg.beginPath();
+        gg.arc(ex + look, ey - r * 0.012, r * 0.076 * open, 0, 7);
+        gg.fill();
+        // A heavy upper lid keeps the look calm instead of startled.
+        gg.fillStyle = '#4a342a';
+        gg.fillRect(ex - r * 0.18, ey - r * 0.1, r * 0.36, r * 0.062);
+        gg.fillStyle = rgba(rim, 0.9 - dim);
+        gg.fillRect(ex + look + r * 0.015, ey - r * 0.025, Math.max(1, r * 0.028), Math.max(1, r * 0.028));
+      }
+      return;
+    }
+    gg.strokeStyle = '#050607';
+    gg.lineWidth = r * 0.07;
+    gg.beginPath();
+    gg.moveTo(x - r * 0.84, y - r * 0.18);
+    gg.lineTo(x + r * 0.84, y - r * 0.18);
+    gg.stroke();
+    glasses.forEach((p, i) => {
+      gg.fillStyle = '#07080b';
+      gg.fill(p);
+      gg.save();
+      gg.clip(p);
+      const gx = x + (i ? r * 0.42 : -r * 0.42);
+      const low = gg.createLinearGradient(0, y - r * 0.2, 0, y + r * 0.18);
+      low.addColorStop(0, rgba(rim, 0));
+      low.addColorStop(1, rgba(rim, 0.38));
+      gg.fillStyle = low;
+      gg.fillRect(gx - r * 0.4, y - r * 0.3, r * 0.8, r * 0.5);
+      // Now and then a streak of light crosses both lenses.
+      const run = ((t * 0.28) % 1) * 4 - 1.2;
+      gg.fillStyle = 'rgba(225,233,245,.5)';
+      const sx = x + run * r;
+      gg.beginPath();
+      gg.moveTo(sx, y - r * 0.3);
+      gg.lineTo(sx + r * 0.13, y - r * 0.3);
+      gg.lineTo(sx - r * 0.1, y + r * 0.25);
+      gg.lineTo(sx - r * 0.23, y + r * 0.25);
+      gg.fill();
+      gg.restore();
+    });
+  };
+}

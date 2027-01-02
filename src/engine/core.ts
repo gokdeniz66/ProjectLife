@@ -220,6 +220,7 @@ export function leaveCrime(s: GameState) {
   s.crime.left = true;
   s.crime.gang = null;
   s.crime.rackets = [];
+  s.crime.trap = null;
   s.crime.heat = Math.round(s.crime.heat * 0.6);
   s.flags.redeemed = s.age;
   s.scheduled = s.scheduled.filter((e) => !e.id.startsWith('mission_'));
@@ -243,6 +244,8 @@ export function convict(s: GameState, charge: string, years: number, fine: numbe
 }
 
 export function imprison(s: GameState, years: number) {
+  s.crime.trap = null;
+  for (const k of ['wanted', 'wanted_hid', 'wanted_robbery']) delete s.flags[k];
   s.prison = { yearsLeft: years, sentence: years, behaviour: 55, respect: clamp(20 + s.crime.rep * 0.5), since: s.age };
   if (s.job) endJob(s);
   s.education.current = null;

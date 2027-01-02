@@ -46,6 +46,7 @@ const STILL: Record<string, (s: GameState, cast: Record<string, string>, vars: R
   sys_wedding: (s, c) => !s.prison && together(s, c), sys_after_school: (s) => !s.prison, sys_partner_leaves: together,
   sys_betrayal: (s) => !!s.crime.gang, sys_gang_war: (s) => !!s.crime.gang, sys_leave_gang: (s) => !!s.crime.gang,
   sys_biz_fail: (s, _c, v) => s.businesses.some((b) => b.uid === v.bizId),
+  trap_raid: (s) => !!s.crime.trap && !s.prison, trap_rip: (s) => !!s.crime.trap && !s.prison, trap_overdose: (s) => !s.prison, wanted_life: (s) => !!s.flags.wanted && !s.prison,
   sys_debt: (s) => s.debt > 1000, sys_birth: (s) => !!s.flags.expecting,
 };
 function together(s: GameState, cast: Record<string, string>) {
@@ -117,7 +118,7 @@ export function letPass(s: GameState) {
 }
 
 /** True when something happened that a life cannot skip past. */
-export const mustStop = (s: GameState) => s.scheduled.some((x) => x.age <= s.age && x.id.startsWith('sys_')
+export const mustStop = (s: GameState) => s.scheduled.some((x) => x.age <= s.age && /^(sys_|trap_r|wanted_)/.test(x.id)
   && STILL[x.id]?.(s, x.cast, x.vars) !== false);
 
 /** Short lives get their big turns as story moments: at most one per jump, and only when it fits. */

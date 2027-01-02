@@ -44,6 +44,8 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   { id: 'first_crime', group: 'crime', test: (s) => s.crime.crimes > 0 },
   { id: 'made', group: 'crime', test: (s) => !!s.crime.gang },
   { id: 'heist', group: 'crime', test: (s) => !!s.flags.won_bank },
+  { id: 'trap', group: 'crime', test: (s) => !!s.flags.traps },
+  { id: 'escaped', group: 'crime', test: (s) => !!s.flags.escaped },
   { id: 'kingpin', group: 'crime', test: (s) => crimeRank(s) === 6 },
   { id: 'inside', group: 'crime', test: (s) => !!s.prison },
   { id: 'redeemed', group: 'crime', test: (s) => !!s.flags.redeemed && s.age - s.flags.redeemed >= 10 && !s.crime.gang },

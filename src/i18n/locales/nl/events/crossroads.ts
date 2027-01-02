@@ -18,7 +18,7 @@ export const crossroads: EventTexts = {
   x_love: { t: 'De laatste trein', d: 'Vertraging, perron zeven. Naast je zit {{n}}, met een boek dat jij ook las. De trein komt eindelijk binnen. Jullie staan geen van beiden op.', c: {
     stay: ['Blijven zitten.', 'Jullie missen hem, en de volgende ook. Om drie uur \'s nachts delen jullie een zak chips uit de automaat. Daarna deel je bijna alles.', 'Jullie praten tot het licht wordt. Dan haalt iemand {{n_him}} op, met een kus.'],
     number: ['Je nummer in het boek schrijven.', 'Drie weken niets. Dan een bericht: "Bladzijde 212. Ik ben net bij jou."', 'Je hoort nooit meer iets. Misschien leest {{n_he}} langzaam.'],
-    train: ['De trein nemen.', 'Je zwaait door het raam. De stad schuift voorbij en je bent niet ongelukkig.'] } },
+    train: ['De trein nemen.', 'Je zwaait door het raam. {{hometown}} schuift voorbij en je bent niet ongelukkig.'] } },
   x_family: { t: 'Zondag, half elf', d: 'Regen tegen het raam, twee koppen koffie. {{p}} legt de krant weg en kijkt je aan. "Waar gaan wij eigenlijk naartoe?"', c: {
     ring: ['De ring pakken, die al weken in je jas zit.', '{{p}} lacht, huilt en zegt ja, in die volgorde.', '"Niet zo," zegt {{p}} zacht. "Niet omdat ik het vroeg." De ring gaat terug in je jas.'],
     child: ['"Met zijn drieën, of meer."', 'In de lente ligt er een zwart-witfoto op de koelkast, met een stip erop.', 'Het lukt niet, die winter. Jullie praten er \'s avonds over, met het licht uit.'],

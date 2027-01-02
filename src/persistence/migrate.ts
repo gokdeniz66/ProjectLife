@@ -2,6 +2,8 @@ import { SAVE_VERSION } from '../engine/life';
 import type { GameState } from '../engine/types';
 
 type Raw = Record<string, unknown>;
+/** The invented towns of earlier versions, and where they are now. */
+const MOVED: Record<string, string> = { Havenrade: 'Rotterdam', Oosterveld: 'Enschede', Lindenholt: 'Nijmegen', Merwestad: 'Dordrecht', Duinoord: 'Den Haag', Kromhaven: 'Vlissingen', 'Veldhoven-Zuid': 'Eindhoven', 'Sint Aleida': 'Den Bosch' };
 /** Step n lifts a save from version n to n+1. Never edit a step that has shipped; add a new one. */
 const STEPS: Record<number, (raw: Raw) => Raw> = {
   // Version 0 was the prototype format, before fame and the wealth log existed.
@@ -11,6 +13,11 @@ const STEPS: Record<number, (raw: Raw) => Raw> = {
     ...raw, v: 2,
     history: Array.isArray(raw.history) ? raw.history.map((h: Raw) => (h?.e === 'first_crush' ? { ...h, c: h.c === 'both' ? 'keep' : 'write' } : h)) : raw.history,
   }),
+  // Version 3: the game moved to real Dutch cities, and the underworld got trap houses.
+  2: (raw) => {
+    const moved = JSON.parse(JSON.stringify(raw).replace(/"(town|hometown)":"([^"]+)"/g, (all, k: string, town: string) => (MOVED[town] ? `"${k}":"${MOVED[town]}"` : all))) as Raw;
+    return { ...moved, v: 3, crime: { ...(moved.crime as Raw), trap: null } };
+  },
 };
 
 const isObj = (v: unknown): v is Raw => !!v && typeof v === 'object' && !Array.isArray(v);

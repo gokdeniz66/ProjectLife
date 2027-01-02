@@ -6,7 +6,7 @@ import { useApp } from '../state/app';
 import { useGame } from '../state/game';
 import { Icon, type IconName } from '../ui/icons';
 import { Cinematic } from './Cinematic';
-import { ACCENT, moodFor } from './look';
+import { ACCENT, moodFor, musicFor } from './look';
 import { LogPanel } from './panels/LogPanel';
 import { MoneyPanel } from './panels/MoneyPanel';
 import { PathPanel } from './panels/PathPanel';
@@ -34,10 +34,11 @@ export function Game() {
   /** Phones show either the story or one panel. */
   const [story, setStory] = useState(true);
   const mood = game ? moodFor(game) : 'normal';
+  const music = game ? musicFor(game, outcome) : 'normal';
   const filming = !!game && game.cines.length > 0 && !outcome && !turning;
 
   useEffect(() => { if (!game) go('home'); }, [game, go]);
-  useEffect(() => { if (game && !filming) audio.setMood(mood); }, [mood, filming, game]);
+  useEffect(() => { if (game && !filming) audio.setMood(music); }, [music, filming, game]);
   // Something happened: bring the player back to the story.
   const eventKey = outcome ? 'o' : game?.current?.uid;
   useEffect(() => { if (eventKey) setStory(true); }, [eventKey]);

@@ -18,7 +18,7 @@ export const crossroads: EventTexts = {
   x_love: { t: 'The last train', d: 'Delays, platform seven. Next to you sits {{n}}, with a book you have read too. The train finally pulls in. Neither of you gets up.', c: {
     stay: ['Stay seated.', 'You miss it, and the next one too. At three in the morning you share a bag of crisps from the machine. After that you share almost everything.', 'You talk until it gets light. Then someone comes to pick {{n_him}} up, with a kiss.'],
     number: ['Write your number in the book.', 'Three weeks of nothing. Then a message: "Page 212. I just got to you."', 'You never hear a thing. Perhaps {{n_he}} reads slowly.'],
-    train: ['Take the train.', 'You wave through the window. The city slides past and you are not unhappy.'] } },
+    train: ['Take the train.', 'You wave through the window. {{hometown}} slides past and you are not unhappy.'] } },
   x_family: { t: 'Sunday, half past ten', d: 'Rain on the window, two cups of coffee. {{p}} puts the newspaper down and looks at you. "Where are we actually going, you and I?"', c: {
     ring: ['Get the ring that has been in your coat for weeks.', '{{p}} laughs, cries and says yes, in that order.', '"Not like this," {{p}} says softly. "Not because I asked." The ring goes back in your coat.'],
     child: ['"Three of us, or more."', 'In spring there is a black and white photo on the fridge, with a dot in it.', 'It does not happen that winter. You talk about it in the evenings, with the light off.'],

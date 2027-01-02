@@ -144,6 +144,18 @@ export interface Gang {
   joined: number;
 }
 
+export interface Trap {
+  city: string;
+  /** Index into TRAPS. */
+  size: number;
+  secure: string[];
+  /** Street value of what is lying there. */
+  stock: number;
+  /** How much the hired cook could tell. */
+  talk: number;
+  since: number;
+}
+
 export interface CrimeState {
   rep: number;
   heat: number;
@@ -153,6 +165,7 @@ export interface CrimeState {
   convictions: { age: number; charge: string; years: number; fine: number }[];
   crimes: number;
   missions: number;
+  trap: Trap | null;
   left: boolean;
 }
 

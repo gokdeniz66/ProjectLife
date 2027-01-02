@@ -81,3 +81,13 @@ export const HITS: HitDef[] = [
   { id: 'don', pay: 3000000, rep: 80, base: 0.24, heat: 45, crim: 20, hits: 3, once: true },
 ];
 export const hitById = (id: string) => HITS.find((h) => h.id === id)!;
+
+export interface TrapDef { id: string; cost: number; rank: number; /** Worth of one round in the kitchen. */ yield: number; /** Most it can hold. */ room: number; heat: number; years: [number, number]; /** What a rival's house of this size has lying around. */ loot: [number, number] }
+/** Trap houses, from small to large. Bigger earns more and stands out more. */
+export const TRAPS: TrapDef[] = [
+  { id: 'squat', cost: 4000, rank: 2, yield: 9000, room: 25000, heat: 3, years: [1, 3], loot: [5000, 20000] },
+  { id: 'rowhouse', cost: 35000, rank: 3, yield: 34000, room: 90000, heat: 6, years: [2, 5], loot: [30000, 90000] },
+  { id: 'warehouse', cost: 160000, rank: 4, yield: 110000, room: 280000, heat: 10, years: [4, 8], loot: [90000, 280000] },
+];
+export interface SecureDef { id: string; cost: number }
+export const SECURITY: SecureDef[] = [{ id: 'camera', cost: 3000 }, { id: 'lookout', cost: 6000 }, { id: 'exit', cost: 9000 }, { id: 'door', cost: 14000 }];

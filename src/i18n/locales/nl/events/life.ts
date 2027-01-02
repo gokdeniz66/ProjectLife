@@ -66,8 +66,8 @@ export const life: EventTexts = {
   sold_watch_back: { t: 'De etalage van de pandjesbaas', d: 'Je herkent de kras meteen. Het horloge dat je als kind verkocht, ligt in een etalage, drie straten van je huis. Er staat een prijskaartje aan waar je van slikt.', c: {
     buy: ['Het terugkopen.', 'Je betaalt bijna tien keer wat je kreeg. In de tram hou je het de hele weg in je hand.'],
     look: ['Alleen kijken.', 'De volgende week is het weg. Je hoopt dat iemand vraagt naar het verhaal.'] } },
-  jury: { t: 'Elf tegen één', d: 'Je bent opgeroepen als lid van een lekenpanel. Buiten is het strandweer. Elf mensen hebben hun hand al opgestoken voor "schuldig". Er klopt iets niet aan de tijden.', c: {
-    doubt: ['Je hand omlaag houden.', 'Het duurt zes uur. Eén voor één gaan de handen omlaag. Op de trap huilt een moeder.', 'Niemand geeft toe, en jij uiteindelijk ook niet. Het eindigt zonder uitspraak en met slechte koffie.'],
+  jury: { t: 'Elf tegen één', d: 'De klachtencommissie van een school in {{hometown}}, en jij zit erin. Buiten is het strandweer. Elf mensen hebben hun hand al opgestoken: de jongen moet van school. Er klopt iets niet aan de tijden.', c: {
+    doubt: ['Je hand omlaag houden.', 'Het duurt zes uur. Eén voor één gaan de handen omlaag. Op de trap huilt een moeder.', 'Niemand geeft toe, en jij uiteindelijk ook niet. Het eindigt zonder besluit en met slechte koffie.'],
     group: ['Je hand toch maar opsteken.', 'Je bent om drie uur op het strand. Je voelt de zon niet.'],
     reread: ['Vragen om de verklaringen nog eens te lezen.', 'Op bladzijde negen staat een tijdstip dat niet kan. Iedereen gaat weer zitten.'] } },
   dna_test: { t: 'Het buisje', d: 'Het was een grappig verjaardagscadeau. Nu staat er een mail klaar: "Je resultaten zijn binnen." Je weet niet waarom je twijfelt.', c: {

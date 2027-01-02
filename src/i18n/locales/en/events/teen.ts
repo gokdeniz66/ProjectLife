@@ -66,7 +66,7 @@ export const teen: EventTexts = {
     hang: ['Get in.', 'They laugh at your jokes and ask no questions. For the first time you belong to something people step aside for.'],
     polite: ['"Another time, maybe."', '{{c}} nods. "You know where I am." That is true.'],
     no: ['"No. And not later either."', 'The car goes quiet. Then it pulls away, slowly.'] } },
-  package: { t: 'A little package', d: '{{c}} puts a small bag on your lap. "Take this to the other side of town. Don\'t look, don\'t ask. Three hundred and fifty." The bag is lighter than you expected.', c: {
+  package: { t: 'A little package', d: '{{c}} puts a small bag on your lap. "Take this to the other side of {{hometown}}. Don\'t look, don\'t ask. Three hundred and fifty." The bag is lighter than you expected.', c: {
     carry: ['Deliver it.', 'Someone opens a door, takes it, closes the door. It lasts four seconds. The money burns in your pocket.', 'There is a dog at the station. It sits down right in front of you. You drop the bag and run.'],
     ask: ['Ask what is in it.', '"If you ask that, you\'re not the one," says {{c}}. You are relieved somebody said it.'],
     refuse: ['Hand the bag back.', '{{c}} looks at you for a long time. "Respect," {{c_he}} says, and you can hear {{c_he}} does not mean it.'] } },
@@ -137,7 +137,7 @@ export const teen: EventTexts = {
     confident: ['Drive as if you have done it for years.', '"Brisk," he says. It sounds like a compliment. You have passed.', '"Brisk," he says. It sounded like a compliment. You have failed.'],
     careful: ['Check everything three times.', 'You look in the mirrors so often that he smiles. Passed.', 'You wait for the roundabout to clear. On Tuesday afternoons it never does.'],
     bike: ['Give up the exam and cycle.', 'You save a fortune and grow calves of steel.'] } },
-  concert: { t: 'The last tickets', d: 'Your favourite band is playing in town once. {{f}} and you are in the queue outside and the bass has already started.', c: {
+  concert: { t: 'The last tickets', d: 'Your favourite band is playing in {{hometown}} once. {{f}} and you are in the queue outside and the bass has already started.', c: {
     front: ['Get right to the front.', 'The singer points your way. You are sure it was at you. So is {{f}}.'],
     fence: ['Over the fence.', 'Two seconds of fear, two hours of joy.', 'Your trousers get caught. So do you. You hear the concert from the car park.'],
     give: ['Give your ticket to a crying girl.', 'You stand outside listening in the rain and feel, oddly, like the richest person in the street.'] } },

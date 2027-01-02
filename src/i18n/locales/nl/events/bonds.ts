@@ -119,7 +119,7 @@ export const bonds: EventTexts = {
     no: ['Nee zeggen.', 'Het wordt een lange stilte, en dan de toon van een verbroken verbinding.'] } },
   sibling_pays: { t: 'Precies op tijd', d: '{{b}} staat voor de deur met een envelop en een taart. "Met rente," zegt {{b_he}}. "Ik ben geen klaploper."', c: {
     take: ['De envelop aannemen.', 'De rekening is vereffend. Op de taart staat "schuld" in slagroom.'],
-    dinner: ['De helft samen opmaken.', 'Het beste restaurant van de stad. Jullie halen herinneringen op waarvan de ober moet huilen.'] } },
+    dinner: ['De helft samen opmaken.', 'Het beste restaurant van {{hometown}}. Jullie halen herinneringen op waarvan de ober moet huilen.'] } },
   parent_care: { t: 'De pan op het vuur', d: 'De buurvrouw van je {{o_rel}} belt. Er stond een pan op het gas, droog en rood. {{o}} wist niet meer waarvoor. "Dit is de derde keer," zegt ze.', c: {
     home: ['{{o_him}} in huis nemen.', 'Je leeft op het ritme van een ander. Soms vraagt {{o_he}} wie je bent. Soms weet {{o_he}} precies wie je bent, en dat zijn de beste dagen.'],
     facility: ['Een goed verzorgingshuis zoeken.', 'De kamer is licht en het is er warm. {{o}} vraagt bij het afscheid wanneer je {{o_him}} komt ophalen.'],

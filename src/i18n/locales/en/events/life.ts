@@ -66,8 +66,8 @@ export const life: EventTexts = {
   sold_watch_back: { t: 'The pawnbroker\'s window', d: 'You recognise the scratch at once. The watch you sold as a child is in a shop window three streets from your home. The price tag makes you swallow.', c: {
     buy: ['Buy it back.', 'You pay almost ten times what you got. On the tram you hold it in your hand the whole way.'],
     look: ['Only look.', 'The next week it is gone. You hope someone asks for the story.'] } },
-  jury: { t: 'Eleven to one', d: 'You have been called up for a citizens\' panel. Outside it is beach weather. Eleven people have already raised their hands for "guilty". Something about the times does not add up.', c: {
-    doubt: ['Keep your hand down.', 'It takes six hours. One by one the hands go down. On the steps a mother is crying.', 'Nobody gives in, and in the end neither do you. It ends without a verdict and with bad coffee.'],
+  jury: { t: 'Eleven to one', d: 'The complaints committee of a school in {{hometown}}, and you are on it. Outside it is beach weather. Eleven people have already raised their hands: the boy must leave the school. Something about the times does not add up.', c: {
+    doubt: ['Keep your hand down.', 'It takes six hours. One by one the hands go down. On the steps a mother is crying.', 'Nobody gives in, and in the end neither do you. It ends without a decision and with bad coffee.'],
     group: ['Raise your hand after all.', 'You are at the beach by three. You cannot feel the sun.'],
     reread: ['Ask to read the statements again.', 'On page nine there is a time that is impossible. Everyone sits back down.'] } },
   dna_test: { t: 'The little tube', d: 'It was a funny birthday present. Now there is an email: "Your results are in." You do not know why you hesitate.', c: {

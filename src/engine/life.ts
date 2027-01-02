@@ -1,10 +1,11 @@
 import { isLife, racketById } from '../content/assets';
 import { CAREERS, careerById, programById } from '../content/careers';
 import { eventById } from '../content/events';
-import { TOWNS } from './names';
+import { CITIES } from './names';
 import { addChar, agePeople, byKind, changeRel, childrenOf, isFamily, living, mortality, parentsOf, partnerOf, query, setKind } from './people';
 import { arrest, cine, crimeRank, die, endJob, graduate, milestone, queue, release, retire } from './core';
 import { caughtKilling, hitsOf } from './hitman';
+import { trapYear } from './trap';
 import { addCash, atHome, netWorth, yearMoney } from './money';
 import { bump } from './effects';
 import { dueNow, letPass, mustStop, offerCrossroads, planYear, pump } from './director';
@@ -12,7 +13,7 @@ import { checkAchievements } from './achievements';
 import { chance, clamp, int, pick, range } from './rng';
 import type { GameState, Mode, Stats } from './types';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 export const ENERGY = 5;
 /** A short life keeps a little room for the side panels, so it stays short. */
 export const SHORT_ENERGY = 1;
@@ -52,7 +53,7 @@ export function createLife(name: string, seed: number, now: number, mode: Mode =
     jobHistory: [],
     retired: false,
     pension: 0,
-    crime: { rep: 0, heat: 0, dirty: 0, gang: null, rackets: [], convictions: [], crimes: 0, missions: 0, left: false },
+    crime: { rep: 0, heat: 0, dirty: 0, gang: null, rackets: [], convictions: [], crimes: 0, missions: 0, trap: null, left: false },
     prison: null,
     prisonYears: 0,
     chars: {},
@@ -73,7 +74,7 @@ export function createLife(name: string, seed: number, now: number, mode: Mode =
     createdAt: now,
     updatedAt: now,
   };
-  s.hometown = pick(s, TOWNS);
+  s.hometown = pick(s, CITIES);
   const w = range(s, 0, 1);
   s.familyWealth = w < 0.32 ? 0 : w < 0.88 ? 1 : 2;
   const roll = () => Math.round((range(s, 22, 82) + range(s, 22, 82)) / 2);
@@ -221,7 +222,9 @@ function crimeYear(s: GameState) {
     if (g.loyalty < 24 && chance(s, 0.4)) queue(s, 'sys_betrayal');
     else if (g.tension > 68 && chance(s, 0.45)) queue(s, 'sys_gang_war', 0, {}, { rival: g.rival, gang: g.name });
   }
-  if (c.heat > 30 && chance(s, (c.heat - 22) / 190)) {
+  trapYear(s);
+  if (s.scheduled.some((e) => e.id === 'trap_raid' && e.age <= s.age)) return;
+  if (c.heat > 30 && !s.flags.wanted && chance(s, (c.heat - 22) / 190)) {
     const rank = crimeRank(s);
     if (hitsOf(s) && s.age - (s.flags.hit_at ?? 0) <= 3 && chance(s, 0.4)) caughtKilling(s);
     else if (c.heat > 62 || chance(s, 0.35)) {

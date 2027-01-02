@@ -64,9 +64,11 @@ it('builds a report from real data for every kind of life', () => {
 }, 60000);
 
 it('keeps a life from version 1 playable and its first crush readable', () => {
-  const v1 = { ...fresh(4), v: 1, orientation: 'm', history: [{ a: 12, k: 'event', e: 'first_crush', c: 'boy', o: 0, i: 5 }] };
+  const v1 = { ...fresh(4), v: 1, hometown: 'Kromhaven', orientation: 'm', history: [{ a: 12, k: 'event', e: 'first_crush', c: 'boy', o: 0, i: 5 }] };
   const s = migrate(JSON.parse(json(v1)))!;
-  expect(s.v).toBe(2);
+  expect(s.v).toBe(3);
+  expect(s.hometown).toBe('Vlissingen');
+  expect(s.crime.trap).toBeNull();
   expect('orientation' in s).toBe(false);
   expect(s.history[0]!.c).toBe('write');
 });

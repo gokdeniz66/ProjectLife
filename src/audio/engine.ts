@@ -1,3 +1,4 @@
+import { BeatPlayer, isBeat } from './beats';
 import { ScorePlayer } from './player';
 import { SFX, type Sfx } from './sfx';
 import { TRACKS, type Mood } from './tracks';
@@ -64,7 +65,8 @@ class AudioEngine {
     this.applyVolumes(seconds / 3);
   }
 
-  setMood(mood: Mood, fade = 3) {
+  /** Two drum patterns on top of each other sound like a mistake, so beats change over quickly. */
+  setMood(mood: Mood, fade = isBeat(mood) || (this.wanted && isBeat(this.wanted)) ? 1.1 : 3) {
     if (this.wanted === mood) return;
     this.wanted = mood;
     if (this.ctx && this.music > 0) this.begin(mood, fade);
@@ -95,8 +97,8 @@ class AudioEngine {
     gain.gain.linearRampToValueAtTime(track.level, ctx.currentTime + fade);
     gain.connect(this.musicBus);
     let stop: () => void;
-    if (track.kind === 'score') {
-      const p = new ScorePlayer(ctx, track, gain);
+    if (track.kind !== 'file') {
+      const p = track.kind === 'beat' ? new BeatPlayer(ctx, track, gain) : new ScorePlayer(ctx, track, gain);
       p.start();
       stop = () => p.stop();
     } else {

@@ -78,6 +78,7 @@ export function fill(lang: Lang, template: string, s: GameState, cast: Cast = {}
       if (key === 'amt') return money(lang, v);
       return YEAR_VARS.has(key) ? years(lang, v) : num(lang, v);
     }
+    if (key === 'hometown') return s.hometown;
     const direct = person(key);
     if (direct) return direct.first;
     const m = TERMINAL.exec(key);

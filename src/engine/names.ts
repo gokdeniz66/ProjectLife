@@ -4,6 +4,7 @@ export const FEMALE = ['Emma', 'Sara', 'Noor', 'Julia', 'Mila', 'Tess', 'Sophie'
 export const OLD_MALE = ['Henk', 'Willem', 'Gerard', 'Anton', 'Pieter', 'Hassan', 'Karel', 'Theodor', 'Frank', 'Ernst', 'Mehmet', 'Rudolf', 'Arthur', 'Cornelis', 'Walter'] as const;
 export const OLD_FEMALE = ['Maria', 'Johanna', 'Greta', 'Ans', 'Fatima', 'Elisabeth', 'Riet', 'Helena', 'Margot', 'Truus', 'Ruth', 'Irma', 'Cornelia', 'Hilde', 'Agnes'] as const;
 export const LAST = ['Vermeer', 'de Wit', 'Bakker', 'Jansen', 'Visser', 'Meijer', 'de Graaf', 'Kuiper', 'Hendriks', 'van Dam', 'Brandt', 'Novak', 'Silva', 'Rossi', 'Yilmaz', 'El Amrani', 'Okafor', 'Lindqvist', 'Moreau', 'Weiss', 'Kaya', 'Santos', 'Petrov', 'Nguyen', 'Haddad', 'van Rijn', 'Postma', 'Dekker', 'Smit', 'Verhoeven', 'Costa', 'Larsen', 'Morgan', 'Ellis', 'Sloan'] as const;
-export const TOWNS = ['Havenrade', 'Oosterveld', 'Lindenholt', 'Merwestad', 'Duinoord', 'Kromhaven', 'Veldhoven-Zuid', 'Sint Aleida'] as const;
+/** Real Dutch cities: the whole game is set in the Netherlands. */
+export const CITIES = ['Amsterdam', 'Rotterdam', 'Den Haag', 'Utrecht', 'Eindhoven', 'Groningen', 'Tilburg', 'Almere', 'Breda', 'Nijmegen', 'Arnhem', 'Enschede', 'Haarlem', 'Amersfoort', 'Zaandam', 'Den Bosch', 'Zwolle', 'Leiden', 'Leeuwarden', 'Maastricht', 'Dordrecht', 'Venlo', 'Deventer', 'Delft', 'Roosendaal', 'Helmond', 'Vlissingen', 'Lelystad'] as const;
 export const GANGS = ['Kobalt', 'Noctis', 'Saint Nine', 'Vega', 'Ostra', 'Raven', 'Delta 7', 'Obsidian', 'Zwarte Kade', 'Mercury'] as const;
 export const BIZ_NAMES = ['Noord', 'Juno', 'Atlas', 'Kade 9', 'Halo', 'Lumen', 'Bravo', 'Marble', 'Oker', 'Solis', 'Polder', 'Nova', 'Ember', 'Zenith'] as const;

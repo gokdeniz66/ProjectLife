@@ -1,4 +1,4 @@
-import { bench, glow, group, lamp, moon, rgba, seeded, skyline, stars, tree, vertical, wet, type G, type Lit, type Rnd } from './kit';
+import { bench, disguised, glow, group, lamp, moon, rgba, seeded, skyline, stars, tree, vertical, wet, type G, type Gear, type Lit, type Rnd } from './kit';
 
 export type SceneId = 'nursery' | 'suburb' | 'school' | 'campus' | 'city' | 'office' | 'home' | 'luxury' | 'underworld' | 'prison' | 'hospital' | 'park' | 'horizon' | 'altar' | 'stage';
 
@@ -6,6 +6,8 @@ export interface SceneInput {
   id: SceneId;
   /** Player first, then whoever shares the moment. */
   ages: number[];
+  /** Dressed for a job: seen from the front, close by. */
+  gear?: Gear;
   accent: string;
   seed: number;
   w: number;
@@ -397,7 +399,7 @@ const luxury: Painter = (g, { w, h, accent, ages }, r) => {
   return all(flicker([...a, ...b]), drift(r, w, h, 14, '#f0cf8a', 1.1, -3));
 };
 
-const underworld: Painter = (g, { w, h, accent, ages }, r) => {
+const underworld: Painter = (g, { w, h, accent, ages, gear }, r) => {
   const base = h * 0.8;
   vertical(g, 0, 0, w, base, [[0, '#07090d'], [0.7, '#10161c'], [1, '#281a1e']]);
   skyline(g, r, w, base, { min: h * 0.3, max: h * 0.55, unit: h * 0.14, color: '#0c1117', lit: 0.1, windows: COOL });
@@ -451,9 +453,16 @@ const underworld: Painter = (g, { w, h, accent, ages }, r) => {
   g.roundRect(cx + cw * 0.15, base - h * 0.17, cw * 0.7, h * 0.1, h * 0.035);
   g.fill();
   for (const k of [0.06, 0.94]) { glow(g, cx + cw * k, base - h * 0.05, h * 0.3, '#ffe2b0', 0.55); g.fillStyle = '#fff2d6'; g.fillRect(cx + cw * k - 4, base - h * 0.065, 8, 5); }
-  group(g, w * 0.5 + h * 0.16, base + h * 0.07, unitOf(w, h), ages.slice(0, 1), accent);
+  if (!gear) group(g, w * 0.5 + h * 0.16, base + h * 0.07, unitOf(w, h), ages.slice(0, 1), accent);
   wet(g, w, h, base + h * 0.07, 0.6, '#08090d');
-  return all((gg, t) => { const f = Math.sin(t * 13) * Math.sin(t * 2.1); neon(gg, f > -0.82 ? 1 : 0.1); }, rainFall(r, w, h, Math.min(190, w / 4.5), 0.26));
+  const faces: Live[] = [];
+  if (gear) {
+    const s = Math.min(h, w * 0.95);
+    // The crew stands a step behind.
+    ages.slice(1, 3).forEach((a, i) => faces.push(disguised(g, w * 0.5 + (i ? 1 : -1) * s * 0.4, h * 0.25, s * 0.098, h + 4, gear, a, accent, 0.34)));
+    faces.push(disguised(g, w * 0.5, h * 0.15, s * 0.145, h + 4, gear, ages[0] ?? 30, accent));
+  }
+  return all(...faces, (gg, t) => { const f = Math.sin(t * 13) * Math.sin(t * 2.1); neon(gg, f > -0.82 ? 1 : 0.1); }, rainFall(r, w, h, Math.min(190, w / 4.5), 0.26));
 };
 
 const prison: Painter = (g, { w, h, ages }, r) => {

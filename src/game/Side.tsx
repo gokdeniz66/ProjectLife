@@ -19,6 +19,7 @@ export function useStanding(s: GameState) {
   const lang = useLang();
   const rank = crimeRank(s);
   if (s.prison) return isLife(s.prison.sentence) ? t('standing.life') : t('standing.prison', { count: Math.max(1, Math.ceil(s.prison.yearsLeft)) });
+  if (s.flags.wanted) return t('standing.wanted');
   if (s.age < 4) return t('standing.baby');
   if (s.age < 12) return t('standing.child');
   if (s.age < 18) return t(s.education.droppedOut ? 'standing.dropout' : 'standing.pupil');
@@ -82,6 +83,7 @@ export function Side({ game }: { game: GameState }) {
         <p className="display text-[clamp(1.9rem,2.5vw,2.7rem)] leading-[1.05]">{game.name}<br />{game.surname}</p>
         <p className="display num mt-5 text-7xl leading-none text-(--accent)">{game.age}</p>
         <p className="mt-3 text-ash">{standing}</p>
+        <p className="text-ash">{t('standing.from', { town: game.hometown })}</p>
         {partner && <p className="text-ash">{t('standing.with', { name: partner.first })}</p>}
         <div className="mt-8 space-y-3.5">{STAT_KEYS.map((k) => <Meter key={k} label={t(`stats.${k}`)} value={game.stats[k]} />)}</div>
         <dl className="num mt-8 space-y-1.5 border-t rule pt-4 text-[0.9375rem]">

@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { useReduced } from '../state/prefs';
 import { compose, type SceneId } from './paint';
+import type { Gear } from './kit';
 
-interface Props { id: SceneId; ages: number[]; accent: string; seed: number; className?: string }
+interface Props { id: SceneId; ages: number[]; gear?: Gear; accent: string; seed: number; className?: string }
 
 /** Paints the still part once, then animates only the light layer on top, at 30 frames a second. */
-export function SceneCanvas({ id, ages, accent, seed, className }: Props) {
+export function SceneCanvas({ id, ages, gear, accent, seed, className }: Props) {
   const back = useRef<HTMLCanvasElement>(null);
   const front = useRef<HTMLCanvasElement>(null);
   const reduced = useReduced();
@@ -30,7 +31,7 @@ export function SceneCanvas({ id, ages, accent, seed, className }: Props) {
       for (const c of [a, b]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
       const g = a.getContext('2d')!;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      live = compose(g, { id, ages: key.split(',').map(Number), accent, seed, w, h });
+      live = compose(g, { id, ages: key.split(',').map(Number), gear, accent, seed, w, h });
       frame(reduced ? 2 : performance.now() / 1000);
     };
     const frame = (t: number) => {
@@ -53,7 +54,7 @@ export function SceneCanvas({ id, ages, accent, seed, className }: Props) {
     io.observe(host);
     if (!reduced) raf = requestAnimationFrame(loop);
     return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); };
-  }, [id, key, accent, seed, reduced]);
+  }, [id, key, gear, accent, seed, reduced]);
 
   return (
     <div className={`absolute inset-0 overflow-hidden ${className ?? ''}`} aria-hidden="true">

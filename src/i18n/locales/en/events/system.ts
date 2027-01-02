@@ -135,7 +135,7 @@ export const system: EventTexts = {
   sys_trial: { t: 'All rise', d: 'The case: {{charge}}. The demand: {{years}}. In the public gallery sits someone you know, looking at the floor.', c: {
     guilty: ['Plead guilty.', '"That does you credit," says the judge. {{short}}. The gavel sounds smaller than in films.'],
     duty: ['Trust the court-appointed lawyer.', 'She has a stain on her gown and a memory like an archive. Acquitted.', 'He gets your name wrong twice. {{years}}.'],
-    expensive: ['Hire the best lawyer in town ({{amt}}).', 'He asks one question and the witness falls silent. Acquitted. The bill will follow.', 'He was worth every cent and it was not enough. The door at the back of the room opens. The wrong door.'] } },
+    expensive: ['Hire the best lawyer in {{hometown}} ({{amt}}).', 'He asks one question and the witness falls silent. Acquitted. The bill will follow.', 'He was worth every cent and it was not enough. The door at the back of the room opens. The wrong door.'] } },
   sys_court: { t: 'Courtroom 3', d: 'No cameras, no audience, just a judge with reading glasses and a four-page file. "{{charge}}. What do you have to say about that?"', c: {
     sorry: ['Say sorry and mean it.', 'A fine and sixty hours of raking leaves in an orange vest. "I don\'t want to see you here again," says the judge.'],
     deny: ['Deny it.', 'The file is full of holes. You walk outside with your back still straight.', 'The judge takes off her glasses. That is never a good sign. The fine is a hefty one.'] } },

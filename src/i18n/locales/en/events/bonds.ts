@@ -119,7 +119,7 @@ export const bonds: EventTexts = {
     no: ['Say no.', 'A long silence, and then the tone of a line gone dead.'] } },
   sibling_pays: { t: 'Right on time', d: '{{b}} is at the door with an envelope and a cake. "With interest," {{b_he}} says. "I\'m no freeloader."', c: {
     take: ['Take the envelope.', 'The account is settled. The cake says "debt" in whipped cream.'],
-    dinner: ['Spend half of it together.', 'The best restaurant in town. You share memories that make the waiter cry.'] } },
+    dinner: ['Spend half of it together.', 'The best restaurant in {{hometown}}. You share memories that make the waiter cry.'] } },
   parent_care: { t: 'The pan on the stove', d: 'Your {{o_rel}}\'s neighbour calls. There was a pan on the gas, dry and glowing. {{o}} could not remember why. "This is the third time," she says.', c: {
     home: ['Take {{o_him}} in.', 'You live by someone else\'s rhythm. Sometimes {{o_he}} asks who you are. Sometimes {{o_he}} knows exactly who you are, and those are the best days.'],
     facility: ['Find a good care home.', 'The room is bright and warm. As you leave, {{o}} asks when you are coming to pick {{o_him}} up.'],

@@ -1,6 +1,7 @@
-import { BUSINESSES, MISSIONS, PETTY, PROPERTIES, RACKETS, businessById, isLife, missionById, pettyById, propertyById, racketById } from '../content/assets';
+import { BUSINESSES, MISSIONS, PETTY, PROPERTIES, RACKETS, businessById, isLife, SECURITY, TRAPS, missionById, pettyById, propertyById, racketById } from '../content/assets';
 import { CAREERS, PROGRAMS, careerById, programById } from '../content/careers';
 import { BIZ_NAMES } from './names';
+import { cookTrap, openTrap, raidChance, sellTrap, startRip, trapSize, trouble, type Sale } from './trap';
 import { hitBlock, startHit } from './hitman';
 import { addChar, byKind, childrenOf, has, LOVE, parentsOf, partnerOf } from './people';
 import { addRacket, arrest, breakUp, crimeRank, endJob, enrol, joinGang, leaveCrime, milestone, queue, raise, retire, startMission, streetSense } from './core';
@@ -13,7 +14,7 @@ import { chance, clamp, int, nice, pick, rand, range } from './rng';
 import type { Cast, Fx, GameState, HistoryEntry, Vars } from './types';
 
 /** Why an action is unavailable; translated under ui:block. */
-export type Block = 'energy' | 'age' | 'cash' | 'edu' | 'field' | 'grades' | 'int' | 'con' | 'app' | 'health' | 'rep' | 'record' | 'busy' | 'prison' | 'rank' | 'rel' | 'done' | 'dirty' | 'none' | 'bank' | 'event' | 'job' | 'gang';
+export type Block = 'energy' | 'age' | 'cash' | 'edu' | 'field' | 'grades' | 'int' | 'con' | 'app' | 'health' | 'rep' | 'record' | 'busy' | 'prison' | 'rank' | 'rel' | 'done' | 'dirty' | 'none' | 'bank' | 'event' | 'job' | 'gang' | 'stock' | 'full' | 'wanted';
 
 export interface ActionResult { o: 0 | 1; cast?: Cast; vars?: Vars; fx?: Fx; major?: boolean; silent?: boolean; /** Recorded under another name when the outcome is a different story. */ as?: string }
 
@@ -240,7 +241,7 @@ const DEFS: ActionDef[] = [
   },
   { id: 'dropout', energy: 0, block: (s) => (s.education.current ? null : 'none'), run: (s) => { const v = { program: `@programs.${s.education.current!.program}` }; s.education.current = null; s.education.droppedOut = true; return win(undefined, v, { hap: 2, con: -4 }, true); } },
   {
-    id: 'apply', energy: 1, block: (s, a) => jobBlock(s, a!),
+    id: 'apply', energy: 1, block: (s, a) => (s.flags.wanted ? 'wanted' : jobBlock(s, a!)),
     run: (s, a) => {
       queue(s, 'sys_interview', 0, {}, { job: `@jobs.${a}.0`, career: a!, amt: careerById(a!).pay[0]! });
       return { o: 0, vars: { job: `@jobs.${a}.0` }, silent: true };
@@ -413,6 +414,45 @@ const DEFS: ActionDef[] = [
       return { o: 0, vars: { mission: `@missions.${a}` }, silent: true };
     },
   },
+  /* the trap house */
+  {
+    id: 'trap', energy: 1,
+    block: (s) => { const t = s.crime.trap; const next = TRAPS[t ? t.size + 1 : 0]; return adult(s) ?? (s.flags.wanted ? 'wanted' : !next ? 'done' : crimeRank(s) < next.rank ? 'rank' : s.crime.dirty + s.cash < next.cost ? 'cash' : null); },
+    run: (s) => {
+      const t = s.crime.trap;
+      const next = TRAPS[t ? t.size + 1 : 0]!;
+      const d = Math.min(next.cost, s.crime.dirty);
+      s.crime.dirty -= d; addCash(s, -(next.cost - d));
+      if (t) t.size += 1; else openTrap(s);
+      return { ...win(undefined, { city: s.crime.trap!.city, trap: `@traps.${next.id}` }, { crim: 4, heat: next.heat }, true), ...(t ? { as: 'trap_bigger' } : {}) };
+    },
+  },
+  { id: 'trap_secure', energy: 1, block: (s, a) => { const d = SECURITY.find((x) => x.id === a); return trapBlock(s) ?? (!d ? 'none' : s.crime.trap!.secure.includes(d.id) ? 'done' : s.crime.dirty + s.cash < d.cost ? 'cash' : null); },
+    run: (s, a) => { const cost = SECURITY.find((x) => x.id === a)!.cost; const d = Math.min(cost, s.crime.dirty); s.crime.dirty -= d; addCash(s, -(cost - d)); s.crime.trap!.secure.push(a!); return win(undefined, { secure: `@secure.${a}` }, { con: 1 }); } },
+  ...(['self', 'hired'] as const).map((by): ActionDef => ({
+    id: `cook_${by}`, energy: 1,
+    block: (s) => trapBlock(s) ?? (s.crime.trap!.stock >= trapSize(s.crime.trap!).room * 0.9 ? 'full' : by === 'hired' && s.crime.dirty + s.cash < cookFee(s) ? 'cash' : null),
+    run: (s) => {
+      if (by === 'hired') { const fee = cookFee(s); const d = Math.min(fee, s.crime.dirty); s.crime.dirty -= d; addCash(s, -(fee - d)); }
+      const { ok, amt } = cookTrap(s, by === 'self');
+      trouble(s, raidChance(s) * 0.12, 0.02);
+      if (!ok) return lose(undefined, undefined, by === 'self' ? { hp: -14, heat: 12, hap: -5 } : { heat: 4, hap: -3 }, by === 'self');
+      return win(undefined, { amt }, { crim: 2, heat: by === 'self' ? 3 : 2, ...(by === 'self' ? { hp: -2 } : {}) });
+    },
+  })),
+  ...(['street', 'regulars', 'bulk'] as const).map((how: Sale): ActionDef => ({
+    id: `sell_${how}`, energy: 1,
+    block: (s) => trapBlock(s) ?? (s.crime.trap!.stock < 1000 ? 'stock' : null),
+    run: (s) => {
+      if (how === 'bulk' && chance(s, 0.13)) { queue(s, 'trap_sting', 0, {}, { city: s.crime.trap!.city }); return { o: 0, silent: true }; }
+      const amt = sellTrap(s, how);
+      if (how !== 'bulk' && chance(s, 0.06)) queue(s, 'trap_overdose', 0);
+      trouble(s, raidChance(s) * (how === 'street' ? 0.3 : 0.12), how === 'bulk' ? 0.05 : 0.03);
+      return win(undefined, { amt }, { amtDirty: 1, crim: how === 'bulk' ? 3 : 2, heat: how === 'street' ? 9 : how === 'bulk' ? 3 : 4 });
+    },
+  })),
+  { id: 'trap_close', energy: 0, block: (s) => (s.crime.trap ? free(s) : 'none'), run: (s) => { const t = s.crime.trap!; const amt = nice(t.stock * 0.4); s.crime.trap = null; return win(undefined, { amt }, { amtDirty: 1, heat: -12, hap: 2 }, true); } },
+  { id: 'rip', energy: 2, block: (s) => adult(s) ?? (crimeRank(s) < 2 ? 'rank' : s.flags.rip_at === s.age ? 'done' : null), run: (s) => { startRip(s); return { o: 0, silent: true }; } },
   { id: 'contract', energy: 2, block: (s, a) => hitBlock(s, a!), run: (s, a) => { startHit(s, a!); return { o: 0, silent: true }; } },
   { id: 'quitcrime', energy: 1, block: (s) => (s.crime.left || s.crime.rep < 1 ? 'none' : null), run: (s) => { if (s.crime.gang) { queue(s, 'sys_leave_gang', 0, {}, { gang: s.crime.gang.name }); return { o: 0, silent: true }; } leaveCrime(s); return win(undefined, undefined, { hap: 8, con: 3, rep: 4 }, true); } },
 
@@ -423,6 +463,9 @@ const DEFS: ActionDef[] = [
   { id: 'p_appeal', energy: 1, block: (s) => (!s.prison ? 'none' : s.flags.appealed === s.age ? 'done' : s.prison.yearsLeft < 1 || isLife(s.prison.sentence) ? 'none' : s.cash < 4000 ? 'cash' : null), run: (s) => { s.flags.appealed = s.age; const p = s.prison!; if (rand(s) < 0.16 + (p.behaviour - 50) / 180) { const n = Math.max(1, Math.round(p.yearsLeft * 0.4)); p.yearsLeft = Math.max(0.5, p.yearsLeft - n); return win(undefined, { n, amt: 4000 }, { amt: -1, hap: 14 }, true); } return lose(undefined, { amt: 4000 }, { amt: -1, hap: -6 }); } },
 ];
 
+const trapBlock = (s: GameState): Block | null => free(s) ?? (s.crime.trap ? null : 'none');
+/** What a hired cook asks for one round. */
+export const cookFee = (s: GameState) => (s.crime.trap ? nice(trapSize(s.crime.trap).yield * 0.15) : 0);
 const gangBlock = (s: GameState, lead: boolean): Block | null => (s.prison ? 'prison' : !s.crime.gang ? 'gang' : lead && !s.crime.gang.leader && crimeRank(s) < 4 ? 'rank' : null);
 const bizTurnover = (s: GameState) => s.businesses.reduce((t, b) => t + b.value, 0);
 export const giftCost = (s: GameState) => (s.age < 18 ? 15 : nice(Math.max(60, Math.min(20000, s.cash * 0.02))));

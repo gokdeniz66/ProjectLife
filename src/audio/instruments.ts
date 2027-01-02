@@ -122,8 +122,9 @@ export function burst(ctx: Ctx, out: AudioNode, t: number, type: BiquadFilterTyp
   s.buffer = noise(ctx);
   f.type = type;
   f.Q.value = q;
-  f.frequency.setValueAtTime(from, t);
-  f.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + len);
+  // A filter that stays put is much cheaper than one that moves.
+  if (from === to) f.frequency.value = from;
+  else { f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + len); }
   g.gain.setValueAtTime(0, t);
   g.gain.linearRampToValueAtTime(vel, t + attack);
   g.gain.exponentialRampToValueAtTime(0.0005, t + len);
@@ -166,4 +167,77 @@ export function rain(ctx: Ctx, out: AudioNode, level: number) {
   s.start();
   lfo.start();
   return () => { s.stop(); lfo.stop(); };
+}
+
+let curve: Float32Array<ArrayBuffer> | null = null;
+/** An 808: a long low sine, driven a little so small speakers can still show it. `to` slides it to another note. */
+export function sub(ctx: Ctx, out: AudioNode, t: number, midi: number, len: number, vel = 0.5, to?: number) {
+  if (!curve) { curve = new Float32Array(1025); for (let i = 0; i < 1025; i++) curve[i] = Math.tanh((i / 512 - 1) * 2.6); }
+  const o = ctx.createOscillator();
+  const g = ctx.createGain();
+  const drive = ctx.createWaveShaper();
+  const lp = ctx.createBiquadFilter();
+  const v = ctx.createGain();
+  drive.curve = curve;
+  lp.type = 'lowpass';
+  lp.frequency.value = 900;
+  v.gain.value = vel * 0.5;
+  o.frequency.setValueAtTime(hz(midi) * 2.2, t);
+  o.frequency.exponentialRampToValueAtTime(hz(midi), t + 0.045);
+  if (to !== undefined) {
+    o.frequency.setValueAtTime(hz(midi), t + len * 0.55);
+    o.frequency.exponentialRampToValueAtTime(hz(to), t + len * 0.75);
+  }
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(1, t + 0.004);
+  g.gain.exponentialRampToValueAtTime(0.35, t + len * 0.85);
+  g.gain.linearRampToValueAtTime(0, t + len);
+  o.connect(g).connect(drive).connect(lp).connect(v).connect(out);
+  o.start(t);
+  o.stop(t + len + 0.02);
+}
+
+export function snare(ctx: Ctx, out: AudioNode, t: number, vel = 0.3) {
+  thump(ctx, out, t, 240, 150, 0.12, vel * 0.8);
+  burst(ctx, out, t, 'highpass', 1500, 1500, 0.17, vel);
+}
+
+export function clap(ctx: Ctx, out: AudioNode, t: number, vel = 0.3) {
+  for (const d of [0, 0.011, 0.023]) burst(ctx, out, t + d, 'bandpass', 1400, 1400, d ? 0.16 : 0.03, vel * 1.6, 0.001, 1.1);
+}
+
+/** A cold music-box bell. */
+export function bell(ctx: Ctx, out: AudioNode, t: number, midi: number, vel = 0.4, len = 1) {
+  const end = Math.max(0.6, len) + 0.5;
+  for (const [mult, amp, short] of [[1, 1, 1], [2.01, 0.35, 0.6], [5.4, 0.12, 0.2]] as const) {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.frequency.value = hz(midi) * mult;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(vel * 0.2 * amp, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0004, t + end * short);
+    o.connect(g).connect(out);
+    o.start(t);
+    o.stop(t + end * short + 0.02);
+  }
+}
+
+/** A soft electric piano, for dusty chords. */
+export function keys(ctx: Ctx, out: AudioNode, t: number, midi: number, len: number, vel = 0.4) {
+  const o = ctx.createOscillator();
+  const m = ctx.createOscillator();
+  const mg = ctx.createGain();
+  const g = ctx.createGain();
+  const f = hz(midi);
+  o.frequency.value = f;
+  m.frequency.value = f;
+  mg.gain.setValueAtTime(f * 1.1, t);
+  mg.gain.exponentialRampToValueAtTime(f * 0.15, t + len * 0.6);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vel * 0.13, t + 0.012);
+  g.gain.exponentialRampToValueAtTime(vel * 0.035, t + len * 0.9);
+  g.gain.linearRampToValueAtTime(0, t + len + 0.1);
+  m.connect(mg).connect(o.frequency);
+  o.connect(g).connect(out);
+  for (const x of [o, m]) { x.start(t); x.stop(t + len + 0.12); }
 }

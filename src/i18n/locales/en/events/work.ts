@@ -50,7 +50,7 @@ export const work: EventTexts = {
     senior: ['Have them guide you by phone.', 'His voice is calm, your hands are too. Together you just make it.'],
     hand: ['Stay and hold a hand.', 'You know there is nothing left to win. Except this.'] } },
   job_law: { t: 'The client is lying', d: 'Five minutes before the hearing your client says: "Okay. I did do it." He laughs. Outside, the victim is sitting on a bench.', c: {
-    win: ['Do what you are paid for.', 'You find the flaw in the file. Acquitted. He wants to give you a high five.', 'The jury looks at him and knows. You are almost relieved.'],
+    win: ['Do what you are paid for.', 'You find the flaw in the file. Acquitted. He wants to give you a high five.', 'The judge looks at him and knows. You are almost relieved.'],
     drop: ['Withdraw from the case.', 'Your firm is furious. That night you sleep eight hours.'],
     settle: ['Force a settlement.', 'Nobody is happy. At your firm, that is called a good settlement.'] } },
   job_teaching: { t: 'After the bell', d: 'The classroom is empty except for {{n}}, who is pretending to pack {{n_his}} bag. For ten minutes now. "Do you always have to leave so quickly?"', c: {

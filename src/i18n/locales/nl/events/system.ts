@@ -135,7 +135,7 @@ export const system: EventTexts = {
   sys_trial: { t: 'Staat u op', d: 'De zaak: {{charge}}. De eis: {{years}}. Op de publieke tribune zit iemand die je kent, en die kijkt naar de grond.', c: {
     guilty: ['Schuld bekennen.', '"Dat siert u," zegt de rechter. {{short}}. De hamer klinkt kleiner dan in films.'],
     duty: ['Vertrouwen op de toegewezen advocaat.', 'Ze heeft een vlek op haar toga en een geheugen als een archief. Vrijspraak.', 'Hij noemt je twee keer bij de verkeerde naam. {{years}}.'],
-    expensive: ['De beste advocaat van de stad nemen ({{amt}}).', 'Hij stelt één vraag en de getuige valt stil. Vrijspraak. De rekening volgt.', 'Hij was elke cent waard en het was niet genoeg. De deur achter in de zaal gaat open. De verkeerde deur.'] } },
+    expensive: ['De beste advocaat van {{hometown}} nemen ({{amt}}).', 'Hij stelt één vraag en de getuige valt stil. Vrijspraak. De rekening volgt.', 'Hij was elke cent waard en het was niet genoeg. De deur achter in de zaal gaat open. De verkeerde deur.'] } },
   sys_court: { t: 'Zaal 3', d: 'Geen camera\'s, geen publiek, alleen een rechter met een leesbril en een dossier van vier bladzijden. "{{charge}}. Wat heeft u daarover te zeggen?"', c: {
     sorry: ['Sorry zeggen en het menen.', 'Een boete en zestig uur bladeren harken in een oranje hesje. "Ik wil u hier niet meer zien," zegt de rechter.'],
     deny: ['Ontkennen.', 'Het dossier rammelt. Je loopt naar buiten, nog steeds met een rechte rug.', 'De rechter zet haar bril af. Dat is nooit een goed teken. De boete is stevig.'] } },

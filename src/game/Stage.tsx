@@ -170,7 +170,7 @@ export function Stage({ game, onPanel }: { game: GameState; onPanel: () => void 
   const turning = useGame((s) => s.turning);
   const reduced = useReduced();
   const scroll = useRef<HTMLDivElement>(null);
-  const scene = useMemo(() => sceneFor(game), [game]);
+  const scene = useMemo(() => sceneFor(game, outcome), [game, outcome]);
   const key = outcome ? `o${game.history.length}` : game.current ? `e${game.current.uid}` : `y${game.age}`;
   useEffect(() => { scroll.current?.scrollTo({ top: 0 }); scroll.current?.querySelector('.stage-text')?.scrollTo({ top: 0 }); }, [key]);
   const accent = ACCENT[moodFor(game)];
@@ -179,8 +179,8 @@ export function Stage({ game, onPanel }: { game: GameState; onPanel: () => void 
       <div ref={scroll} className="stage">
         <div className="stage-scene">
           <AnimatePresence>
-            <motion.div key={`${scene.id}${scene.ages.join()}`} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.9 }}>
-              <SceneCanvas id={scene.id} ages={scene.ages} accent={accent} seed={game.birthYear + (scene.id === 'home' ? 1 : 5)} />
+            <motion.div key={`${scene.id}${scene.ages.join()}${scene.gear ?? ''}`} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.9 }}>
+              <SceneCanvas id={scene.id} ages={scene.ages} gear={scene.gear} accent={accent} seed={game.birthYear + (scene.id === 'home' ? 1 : 5)} />
             </motion.div>
           </AnimatePresence>
         </div>

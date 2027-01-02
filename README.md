@@ -41,11 +41,13 @@ npm run typecheck  # alleen typecontrole
 
 **Kort leven.** `leap` in `src/engine/life.ts` bepaalt hoeveel jaar een sprong duurt, `PASSING` in `src/engine/director.ts` wat er onderweg vanzelf gebeurt, en `src/content/events/crossroads.ts` bevat de grote keuzes die alleen daar voorkomen.
 
-**Onderwereld.** Klusjes, grote klussen, vaste inkomsten en moordopdrachten staan als getallen in `src/content/assets.ts`. De regels van de huurmoordenaar staan in `src/engine/hitman.ts`, zijn verhaal in `src/content/events/hitman.ts`. `serveTime` in `src/engine/life.ts` spoelt door tot je vrijkomt.
+**Onderwereld.** Klusjes, grote klussen, vaste inkomsten en moordopdrachten staan als getallen in `src/content/assets.ts`. De regels van de huurmoordenaar staan in `src/engine/hitman.ts`, zijn verhaal in `src/content/events/hitman.ts`. Het traphuis, de vlucht en gezocht zijn staan in `src/engine/trap.ts` en `src/content/events/trap.ts`. Steden komen uit `CITIES` in `src/engine/names.ts`. `serveTime` in `src/engine/life.ts` spoelt door tot je vrijkomt.
 
 **Taal.** Kopieer `src/i18n/locales/en`, vertaal de bestanden en voeg de taal toe aan `LANGS` in `src/i18n/index.ts`.
 
-**Muziek.** In `src/audio/tracks.ts` heeft elke stemming een track. Een track mag een partituur zijn of een geluidsbestand dat je in `public/` zet.
+**Muziek.** In `src/audio/tracks.ts` heeft elke stemming een track. Een track mag een partituur zijn of een geluidsbestand dat je in `public/` zet. Op het criminele pad spelen de rapbeats uit `BEATS` in hetzelfde bestand (straat, trap, drill en baas); `musicFor` in `src/game/look.ts` kiest welke.
+
+**Vermomming.** `gearFor` in `src/game/look.ts` bepaalt bij welke klussen de speler een bivakmuts of een petje met zonnebril draagt. `disguised` in `src/scenes/kit.ts` tekent dat.
 
 **Saves.** Verandert de vorm van `GameState`, verhoog dan de versie en voeg een stap toe in `src/persistence/migrate.ts`, zodat oude levens blijven werken.
 

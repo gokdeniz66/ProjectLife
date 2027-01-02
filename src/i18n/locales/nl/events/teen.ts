@@ -66,7 +66,7 @@ export const teen: EventTexts = {
     hang: ['Instappen.', 'Ze lachen om je grappen en vragen nergens naar. Voor het eerst hoor je bij iets waar mensen voor opzij gaan.'],
     polite: ['"Andere keer misschien."', '{{c}} knikt. "Je weet me te vinden." Dat is zo.'],
     no: ['"Nee. En ook niet later."', 'Het wordt stil in de auto. Dan rijdt hij weg, langzaam.'] } },
-  package: { t: 'Een pakketje', d: '{{c}} legt een tasje op je schoot. "Breng dit naar de andere kant van de stad. Niet kijken, niet vragen. Driehonderdvijftig." Het tasje is lichter dan je dacht.', c: {
+  package: { t: 'Een pakketje', d: '{{c}} legt een tasje op je schoot. "Breng dit naar de andere kant van {{hometown}}. Niet kijken, niet vragen. Driehonderdvijftig." Het tasje is lichter dan je dacht.', c: {
     carry: ['Het wegbrengen.', 'Iemand doet een deur open, pakt het aan, doet de deur dicht. Het duurt vier seconden. Het geld brandt in je zak.', 'Op het station staat een hond. Hij gaat zitten, recht voor je. Je laat het tasje vallen en rent.'],
     ask: ['Vragen wat erin zit.', '"Als je dat vraagt, ben je niet de juiste," zegt {{c}}. Je bent opgelucht dat hij het zelf zei.'],
     refuse: ['Het tasje teruggeven.', '{{c}} kijkt je lang aan. "Respect," zegt {{c_he}}, en je hoort dat {{c_he}} het niet meent.'] } },
@@ -137,7 +137,7 @@ export const teen: EventTexts = {
     confident: ['Rijden alsof je het al jaren doet.', '"Vlot," zegt hij. Het klinkt als een compliment. Je bent geslaagd.', '"Vlot," zegt hij. Het klonk als een compliment. Je bent gezakt.'],
     careful: ['Alles drie keer controleren.', 'Je kijkt zo vaak in de spiegels dat hij ervan glimlacht. Geslaagd.', 'Je wacht tot de rotonde leeg is. Dat is hij op dinsdagmiddag nooit.'],
     bike: ['Afzien van het examen en gaan fietsen.', 'Je spaart een fortuin en krijgt kuiten van staal.'] } },
-  concert: { t: 'De laatste kaartjes', d: 'Jullie favoriete band speelt één keer in de stad. {{f}} en jij staan buiten in de rij en het begint al te dreunen.', c: {
+  concert: { t: 'De laatste kaartjes', d: 'Jullie favoriete band speelt één keer in {{hometown}}. {{f}} en jij staan buiten in de rij en het begint al te dreunen.', c: {
     front: ['Helemaal naar voren.', 'De zanger wijst jullie kant op. Je weet zeker dat het voor jou was. {{f}} ook.'],
     fence: ['Over het hek.', 'Twee seconden angst, twee uur geluk.', 'Je broek blijft hangen. Jij ook. Jullie horen het concert vanaf de parkeerplaats.'],
     give: ['Je kaartje geven aan een huilend meisje.', 'Je staat buiten in de regen te luisteren en voelt je vreemd genoeg de rijkste van de straat.'] } },

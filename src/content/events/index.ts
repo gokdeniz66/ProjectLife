@@ -8,10 +8,11 @@ import { shadow } from './shadow';
 import { everyday } from './everyday';
 import { crossroads } from './crossroads';
 import { hitman } from './hitman';
+import { trapEvents } from './trap';
 import { system } from './system';
 
 /** Every event in the game. Add a file, spread it here, and give it texts in each locale. */
-export const EVENTS: EventDef[] = [...childhood, ...teen, ...bonds, ...work, ...life, ...shadow, ...everyday, ...crossroads, ...hitman, ...system];
+export const EVENTS: EventDef[] = [...childhood, ...teen, ...bonds, ...work, ...life, ...shadow, ...everyday, ...crossroads, ...hitman, ...trapEvents.filter((e) => e.id !== 'x_trap'), ...system];
 
 const MAP = new Map(EVENTS.map((e) => [e.id, e]));
 export const eventById = (id: string) => MAP.get(id);

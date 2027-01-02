@@ -47,3 +47,23 @@ export function Section({ title, children, note }: { title: string; children: Re
     </section>
   );
 }
+
+/** Which folded parts are open; kept while the app runs, so a panel looks the same when you come back to it. */
+const folds = new Map<string, boolean>();
+
+/** A section that can be folded away, for panels with a lot on offer. */
+export function Fold({ id, title, note, open, children }: { id: string; title: string; note?: string; open: boolean; children: ReactNode }) {
+  const { t } = useTranslation();
+  const [shown, setShown] = useState(folds.get(id) ?? open);
+  const flip = () => { folds.set(id, !shown); setShown(!shown); };
+  return (
+    <section className="mt-6 border-t rule pt-5 first:mt-0">
+      <button className="flex min-h-11 w-full items-center justify-between gap-4 text-left" aria-expanded={shown} onClick={flip} data-fold={id}>
+        <span className="display text-xl">{title}</span>
+        <span className="text-sm text-(--accent)">{t(shown ? 'crime.hide' : 'crime.show')}</span>
+      </button>
+      {note && <p className="num mb-2 mt-1 max-w-prose text-sm text-ash">{note}</p>}
+      {shown && <div className="mt-2">{children}</div>}
+    </section>
+  );
+}

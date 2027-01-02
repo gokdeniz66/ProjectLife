@@ -50,7 +50,7 @@ export const work: EventTexts = {
     senior: ['Via de telefoon laten meekijken.', 'Zijn stem is kalm, jouw handen ook. Samen halen jullie het net.'],
     hand: ['Blijven zitten en een hand vasthouden.', 'Je weet dat er niets meer te winnen is. Behalve dit.'] } },
   job_law: { t: 'De cliënt liegt', d: 'Vijf minuten voor de zitting zegt je cliënt: "Oké. Ik heb het wel gedaan." Hij lacht erbij. Buiten zit het slachtoffer op een bankje.', c: {
-    win: ['Doen waarvoor je betaald wordt.', 'Je vindt de fout in het dossier. Vrijspraak. Hij wil je een high five geven.', 'De jury kijkt naar hem en weet het. Je bent bijna opgelucht.'],
+    win: ['Doen waarvoor je betaald wordt.', 'Je vindt de fout in het dossier. Vrijspraak. Hij wil je een high five geven.', 'De rechter kijkt naar hem en weet het. Je bent bijna opgelucht.'],
     drop: ['De zaak neerleggen.', 'Je kantoor is woedend. Je slaapt die nacht acht uur.'],
     settle: ['Een schikking forceren.', 'Niemand is tevreden. Dat heet bij jullie op kantoor een goede schikking.'] } },
   job_teaching: { t: 'Na de bel', d: 'De klas is leeg, op {{n}} na. {{n_He}} doet alsof {{n_he}} {{n_his}} tas inpakt. Al tien minuten. "Moet u altijd zo snel weg?"', c: {

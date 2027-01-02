@@ -6,8 +6,9 @@ import type { GameState } from '../../engine/types';
 import { money, pack, term } from '../../i18n/render';
 import { useLang } from '../../state/prefs';
 import { Meter } from '../../ui/kit';
-import { ActionRow, Section } from '../ActionRow';
+import { ActionRow, Fold, Section } from '../ActionRow';
 import { Serve } from '../Stage';
+import { TrapSection } from './TrapSection';
 
 export function ShadowPanel({ game: s }: { game: GameState }) {
   const { t } = useTranslation();
@@ -55,32 +56,34 @@ export function ShadowPanel({ game: s }: { game: GameState }) {
         </Section>
       )}
 
+      {s.flags.wanted && <p className="mt-5 border-l-2 border-blood pl-3 text-sm text-ink/85">{t('crime.wanted')}</p>}
+      {s.age >= 18 && (c.rep >= 5 || c.trap) && <TrapSection game={s} />}
       {s.age >= 21 && (c.rep >= 20 || hitsOf(s) > 0) && !c.left && (
-        <Section title={t('crime.contracts')} note={hitsOf(s) ? t('crime.alias', { count: hitsOf(s), alias: term(lang, `alias.${aliasOf(s)}`) }) : t('crime.contractsNote')}>
+        <Fold id="contracts" open={hitsOf(s) > 0} title={t('crime.contracts')} note={hitsOf(s) ? t('crime.alias', { count: hitsOf(s), alias: term(lang, `alias.${aliasOf(s)}`) }) : t('crime.contractsNote')}>
           {HITS.map((h) => (
             <ActionRow key={h.id} game={s} id="contract" arg={h.id} label={term(lang, `targets.${h.id}`)}
               note={t('crime.contractNote', { amount: money(lang, hitPay(s, h.id)), pct: Math.round(hitOdds(s, h.id, 0) * 100) })} />
           ))}
-        </Section>
+        </Fold>
       )}
       {s.age >= 18 && (
-        <Section title={t('crime.missions')} note={t('crime.missionsNote')}>
+        <Fold id="missions" open={rank >= 2} title={t('crime.missions')} note={t('crime.missionsNote')}>
           {MISSIONS.map((m) => (
             <ActionRow key={m.id} game={s} id="mission" arg={m.id} label={term(lang, `missions.${m.id}`)}
               note={<>{t('crime.missionNote', { stake: money(lang, missionById(m.id).stake), loot: money(lang, m.max), pct: Math.round(missionOdds(s, m.id, 0) * 100) })}</>} />
           ))}
-        </Section>
+        </Fold>
       )}
       {(rank >= 2 || c.rackets.length > 0) && (
-        <Section title={t('crime.rackets')} note={t('crime.racketsNote')}>
+        <Fold id="rackets" open={c.rackets.length > 0} title={t('crime.rackets')} note={t('crime.racketsNote')}>
           {RACKETS.map((r) => c.rackets.includes(r.id)
             ? <ActionRow key={r.id} game={s} id="closeracket" arg={r.id} label={`${term(lang, `rackets.${r.id}`)}: ${pack(lang).actions.closeracket![0]}`} note={t('crime.running')} />
             : <ActionRow key={r.id} game={s} id="racket" arg={r.id} label={term(lang, `rackets.${r.id}`)} note={`${t('crime.racketNote', { cost: money(lang, r.cost), income: money(lang, r.income) })}${r.front ? `, ${t('crime.front')}` : ''}`} />)}
-        </Section>
+        </Fold>
       )}
-      <Section title={t('crime.petty')} note={t('crime.pettyNote')}>
+      <Fold id="petty" open={rank <= 2} title={t('crime.petty')} note={t('crime.pettyNote')}>
         {PETTY.map((p) => <ActionRow key={p.id} game={s} id={`petty_${p.id}`} note={t(p.good ? 'crime.upToName' : 'crime.upTo', { amount: money(lang, p.max) })} />)}
-      </Section>
+      </Fold>
     </>
   );
 }

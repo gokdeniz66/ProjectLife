@@ -5,6 +5,7 @@ import { childrenOf, partnerOf } from '../../engine/people';
 import { clamp, nice, pick } from '../../engine/rng';
 import type { EventDef, GameState } from '../../engine/types';
 import { MISSIONS, propertyById, RACKETS } from '../assets';
+import { trapEvents } from './trap';
 import { CAREERS } from '../careers';
 
 /**
@@ -36,6 +37,7 @@ export const crossroads: EventDef[] = [
       { id: 'sure', fx: { hap: 2, hp: 2, major: true, do: (s) => hire(s, pick(s, ['hospitality', 'retail', 'construction'])) } },
       { id: 'school', if: (s) => s.education.level < 4 && s.age < 45, fx: { int: 4, con: 3, major: true, do: (s) => enrol(s, s.education.level < 2 ? 'evening' : s.education.grades >= 50 ? 'ba_business' : 'voc_it') } },
       { id: 'none', fx: { hap: 8, con: -2 } } ] }),
+  ...trapEvents.filter((e) => e.id === 'x_trap'),
   road('x_crew', 'crime', [18, 66], { cd: 5, if: (s) => !!s.crime.gang && !s.prison, vars: (s) => ({ gang: s.crime.gang!.name, racket: `@rackets.${nextRacket(s)?.id ?? 'fencing'}` }), choices: [
     { id: 'job', if: (s) => !!nextMission(s), fx: { crim: 3, do: (s) => startMission(s, nextMission(s)!.id, 4) } },
     { id: 'trade', if: (s) => !!nextRacket(s), fx: { crim: 9, con: 3, major: true, do: (s) => { s.crime.crimes += 1; addRacket(s, nextRacket(s)!.id); } } },
